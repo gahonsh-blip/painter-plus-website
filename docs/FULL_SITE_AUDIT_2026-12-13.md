@@ -78,6 +78,8 @@ All 16 routes returned HTTP 200 in the live fetch. The status below describes wh
 
 **Coverage note:** The table records module responsibilities, key source findings and existing test coverage. A passing suite does not prove live third-party delivery, Supabase RLS, offline behavior on a disconnected physical device or exhaustive correctness of every possible input combination.
 
+## 3. Confirmed findings
+
 ### PPW-014 — Service-worker cache version was not changing with deployed assets
 
 **Severity:** P2 — stale-content/PWA reliability  
@@ -93,8 +95,6 @@ All 16 routes returned HTTP 200 in the live fetch. The status below describes wh
 **Impact:** The workflow currently passes, but it relies on a compatibility bridge that may be removed in a future runner update.  
 **Fix merged:** PR [#24](https://github.com/gahonsh-blip/painter-plus-website/pull/24) upgraded to `actions/checkout@v5`, `actions/setup-node@v5` and `actions/setup-python@v6`, which use the supported Node 24 runtime.  
 **Verification:** PR run [49075394446](https://github.com/gahonsh-blip/painter-plus-website/actions/runs/49075394446) passed; its logs no longer contain the Node 20 deprecation warning. A separate `punycode` dependency deprecation warning remains in runner cleanup and has not been traced to application code.
-
-## 3. Confirmed findings
 
 ### PPW-001 — Production authentication is not configured
 
@@ -267,7 +267,7 @@ The following areas remain open and must not be reported as clean until executed
 **Latest Main quality + deployment:** [run 49075491196](https://github.com/gahonsh-blip/painter-plus-website/actions/runs/49075491196) — success.  
 **Audit register:** 15 tracked findings (PPW-001 through PPW-015).
 
-- **4 findings fully remediated and merged:** PPW-007 (QA gate before Pages deploy), PPW-008 (stale PWA icon note), PPW-014 (per-deploy service-worker cache stamp), PPW-015 (Node 24-compatible GitHub Actions).
+- **4 code/configuration fixes merged and deployment-verified:** PPW-007 (QA gate before Pages deploy), PPW-008 (stale PWA icon note), PPW-014 (per-deploy service-worker cache stamp), PPW-015 (Node 24-compatible GitHub Actions).
 - **1 finding partially remediated:** PPW-006 (Formspree and local storage disclosure added; owner retention confirmation and legal review remain).
 - **10 findings remain open or require owner decisions:** PPW-001 through PPW-005, and PPW-009 through PPW-013.
 
@@ -285,6 +285,6 @@ The following areas remain open and must not be reported as clean until executed
 
 **Release decision:** The static website and repository regression suite are passing and the recent fixes are deployed. The site is still **not Production Verified as a secure, centralized, multi-user painter ERP** until the P1 backend/authorization gaps and owner decisions above are resolved. Do not market local browser storage or the client-side passcode as production security.
 
-## 8. Phase 1 conclusion
+## 10. Phase 1 conclusion
 
 The source, live-content and documentation findings above are recorded with their evidence and verification limits. The PR quality gate and full repository test suite have passed, and all 16 live HTML routes returned HTTP 200. However, the site is **not yet Production Verified** as a secure, centralized, multi-user painter ERP. The audit remains open for deeper per-function review, production configuration, external integration checks, remediation of P1/P2 findings, merge and live production smoke testing.
