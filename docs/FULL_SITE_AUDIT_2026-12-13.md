@@ -37,7 +37,7 @@ Additional scope: `css/style.css`, `sw.js`, `manifest.json`, `_headers`, `robots
 **Evidence:** `js/auth-config.js` selects `provider: 'local'`; Supabase URL and publishable key are empty.  
 **Impact:** Accounts are device/browser-local. This does not provide server-backed identity, cross-device sessions or server-enforced authorization.  
 **Important qualification:** The source comments and `docs/AUTH.md` explicitly describe local mode as Demo / small-crew only. This is a documented deployment configuration limitation, not evidence that the provider silently misrepresents itself.  
-**Required action:** Decide whether this site is intended for real multi-user business use. If yes, configure the Supabase provider and verify the deployed schema, RLS policies, recovery flow and negative authorization cases. Never put a service-role key in browser code.  
+**Required action:** Decide whether this site is intended for real multi-user business use. If yes, configure the Supabase provider and verify the deployed schema, RLS policies, recovery flow and negative authorization cases. Never put a service-role key in browser code. The connected Supabase account currently exposes a project named `freelancing` only; no dedicated Painter Plus project was identified. Do not reuse the Freelancing database for Painter Plus. A separate project must be selected/provisioned before production auth work.  
 **Verification:** Configuration inspected; live Supabase connectivity and RLS verification not performed in this phase.
 
 ### PPW-002 — Team passcode gate is client-side, not server authorization
