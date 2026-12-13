@@ -1,0 +1,144 @@
+# Painter Plus Website — Full-Site Bug Audit
+
+**Audit date:** 2026-12-13  
+**Repository:** `gahonsh-blip/painter-plus-website`  
+**Audited branch:** `main`  
+**Baseline commit:** `f3e91f4e68e6d3e2c0b59eea68ab03978602889b`  
+**Status:** Phase 1 source findings recorded; full runtime verification and remediation remain open.
+
+> This register distinguishes verified source/configuration facts from runtime checks that have not yet been executed. A source-level limitation is not automatically described as a software defect. No item is marked fixed until a regression test and the relevant verification pass.
+
+## 1. Scope and inventory
+
+The repository tree at the baseline commit contains 16 HTML pages, 19 application JavaScript modules, one main stylesheet, a service worker, a web app manifest, deployment configuration, 10 Node test files and 15 shell test runners.
+
+Pages in scope:
+
+- `index.html`, `about.html`, `services.html`, `portfolio.html`
+- `contact.html`, `team.html`, `gallery.html`, `painter-profile.html`
+- `login.html`, `admin.html`, `worklog.html`, `erp.html`
+- `color-studio.html`, `privacy.html`, `terms.html`, `offline.html`
+
+Application modules in scope:
+
+- `accounts-page.js`, `auth-config.js`, `auth.js`, `color-studio.js`
+- `erp-page.js`, `erp.js`, `gallery-page.js`, `gallery.js`
+- `login-page.js`, `measure.js`, `photo-studio.js`, `profile-page.js`
+- `reviews-page.js`, `reviews.js`, `script.js`, `smart-bot.js`
+- `team-page.js`, `team.js`, `worklog.js`
+
+Additional scope: `css/style.css`, `sw.js`, `manifest.json`, `_headers`, `robots.txt`, `sitemap.xml`, contact and privacy integrations, test harnesses and GitHub Pages workflow.
+
+## 2. Confirmed findings
+
+### PPW-001 — Production authentication is not configured
+
+**Severity:** P1 — production-readiness/security limitation  
+**Evidence:** `js/auth-config.js` selects `provider: 'local'`; Supabase URL and publishable key are empty.  
+**Impact:** Accounts are device/browser-local. This does not provide server-backed identity, cross-device sessions or server-enforced authorization.  
+**Important qualification:** The source comments and `docs/AUTH.md` explicitly describe local mode as Demo / small-crew only. This is a documented deployment configuration limitation, not evidence that the provider silently misrepresents itself.  
+**Required action:** Decide whether this site is intended for real multi-user business use. If yes, configure the Supabase provider and verify the deployed schema, RLS policies, recovery flow and negative authorization cases. Never put a service-role key in browser code.  
+**Verification:** Configuration inspected; live Supabase connectivity and RLS verification not performed in this phase.
+
+### PPW-002 — Team passcode gate is client-side, not server authorization
+
+**Severity:** P1 — security limitation for real business data  
+**Evidence:** `js/team.js` contains a shipped salted SHA-256 passcode digest and exposes browser-side team/session methods. Its own comments say a browser user can bypass the gate and brute-force a weak passcode.  
+**Impact:** A user controlling their browser can alter JavaScript or local storage. A client-side gate cannot protect shared business records or enforce trusted roles.  
+**Required action:** Move authorization for sensitive reads/writes to a trusted backend; enforce role checks server-side/RLS. Treat the current gate only as a casual UI barrier.  
+**Verification:** Source inspected. A live hostile-browser bypass test remains pending.
+
+### PPW-003 — Worklog and ERP records are stored in browser localStorage
+
+**Severity:** P1 — data integrity/availability limitation  
+**Evidence:** `js/worklog.js` and `js/erp.js` use browser storage for worklog, project, approval and bill data.  
+**Impact:** Data is not centrally synchronized between devices/users; browser data can be cleared or edited by the user; there is no central authoritative ledger in this configuration.  
+**Required action:** For multi-user/production use, persist records in a backend with authenticated ownership, RLS, audit history, backup/restore and conflict-safe updates. Add export/recovery safeguards for the current local mode.  
+**Verification:** Storage implementation inspected; multi-device and storage-quota behavior not exercised in this phase.
+
+### PPW-004 — Repository security headers are not proven active on GitHub Pages
+
+**Severity:** P2 — deployment hardening  
+**Evidence:** The repository contains a Cloudflare-style `_headers` file, while the checked-in workflow deploys to GitHub Pages.  
+**Impact:** The presence of this file in the repository does not establish that GitHub Pages sends these response headers. The configured CSP also includes broad `https:` sources and `unsafe-inline`.  
+**Required action:** Verify actual production response headers. Configure supported headers through a hosting layer that applies them, or document the GitHub Pages limitation. Tighten CSP only after enumerating required scripts, styles, images and API endpoints.  
+**Verification:** Configuration/hosting mismatch identified from source. Live response-header inspection remains pending.
+
+### PPW-005 — Contact form sends personal data to an external Formspree endpoint
+
+**Severity:** P2 — integration/privacy verification  
+**Evidence:** `contact.html` posts name, phone, email and message to `https://formspree.io/f/xeebvvko`.  
+**Impact:** Contact submissions are processed by a third-party service. The source does not prove that the endpoint belongs to the current operator or that delivery reaches the intended inbox.  
+**Required action:** Confirm endpoint ownership and destination in the Formspree account; perform a controlled submission and verify delivery, spam handling and failure behavior. Do not claim successful delivery until verified.  
+**Verification:** Form action inspected; no live submission sent.
+
+### PPW-006 — Privacy Policy does not adequately describe the observed third-party form processing
+
+**Severity:** P2 — privacy/compliance content gap  
+**Evidence:** `privacy.html` says personal information is not shared with third parties, while the contact form submits data to Formspree. The policy also omits clear detail about local browser account/worklog storage, retention, deletion and user choices.  
+**Impact:** Visitors may receive an incomplete or misleading explanation of how form data is processed.  
+**Required action:** Update the policy after confirming the actual Formspree account/data flow and business retention practices. Describe the processor, data collected, purpose, retention/deletion contact and local-device storage accurately. Legal review may be appropriate.  
+**Verification:** Policy and form source compared; no legal opinion is provided.
+
+### PPW-007 — Existing deployment workflow does not run the test suite as a deployment gate
+
+**Severity:** P1 — release quality gap  
+**Evidence:** `.github/workflows/static.yml` checks out files, stages public assets and deploys Pages; it has no test job or `needs` dependency on tests.  
+**Impact:** A successful Pages deployment only proves that the deploy action completed; it does not prove that unit tests, browser self-tests or page sweeps passed.  
+**Remediation status:** A quality job has now been added to the PR branch. Pages deployment depends on that job; pull requests run QA without deploying. The job is pinned to Ubuntu 24.04 because the initial ubuntu-latest runner resolved to Ubuntu 26.04, which Playwright 1.57.0 did not support.  
+**Verification:** PR run [49073636255](https://github.com/gahonsh-blip/painter-plus-website/actions/runs/49073636255) passed on commit `b690812f16147ec99c3f4c6780dd637d35b8979a`. Repository branch protection should still be configured to require this check; that setting is not changed by this workflow file.
+
+## 3. Existing test coverage discovered
+
+Node test files:
+
+- `tests/auth.test.js`
+- `tests/erp.test.js`
+- `tests/exposure.test.js`
+- `tests/gallery.test.js`
+- `tests/measure.test.js`
+- `tests/passcode.test.js`
+- `tests/photo-studio.test.js`
+- `tests/reviews.test.js`
+- `tests/smart-bot.test.mjs`
+- `tests/supabase-auth.test.js`
+
+Shell runners (15):
+
+- `run-admin-selftest.sh`, `run-all-headless.sh`, `run-auth-selftest.sh`
+- `run-corrupt-sweep.sh`, `run-cs-selftest.sh`, `run-erp-selftest.sh`
+- `run-gallery-selftest.sh`, `run-page-sweep.sh`, `run-pmp-selftest.sh`
+- `run-portfolio-selftest.sh`, `run-profile-selftest.sh`, `run-reviews-selftest.sh`
+- `run-team-selftest.sh`, `run-wl-erp-selftest.sh`, `run-wl-selftest.sh`
+
+The combined headless runner includes Node suites plus browser checks for worklog, ERP, worklog-to-ERP, team, gallery, profile, auth/RBAC, admin, paint/photo, color studio, UI, portfolio injection, reviews, contact prefill, corrupt storage, hidden elements, visitor exposure and full-page error sweep.  
+
+**Executed on the PR merge tree:** run [49073636255](https://github.com/gahonsh-blip/painter-plus-website/actions/runs/49073636255) completed successfully. Nine Node suites reported 294 assertions passed and 0 failed; the Smart Bot Node suite also exited successfully. All 18 browser self-test/sweep stages completed, ending with `ALL BROWSER CHECKS PASSED`. This is a CI run on the PR tree, not a production/live-service verification.
+
+## 4. Items requiring runtime/code-path verification
+
+The following areas remain open and must not be reported as clean until executed and inspected:
+
+1. All 16 pages: internal links, script/style/image references, forms, navigation, accessibility basics, responsive layout and browser console errors.
+2. All 19 application modules: untrusted input handling, DOM sinks (including every dynamic `innerHTML` path), storage failure paths, async errors and authorization boundaries.
+3. ERP financial flow: worklog submission, approval/rejection, project association, labour/material totals, invoice generation, duplicate submissions, repeated approvals and malformed stored records.
+4. Measurement and Color Studio: calibration geometry, invalid points, perspective calculations, zero/negative/large inputs and material estimates.
+5. Authentication and account management: anonymous access, role escalation, account status, privacy, recovery, session invalidation and Supabase RLS negative tests.
+6. PWA: install, cache versioning, missing assets, offline navigation, stale script behavior and service-worker isolation.
+7. Production integrations: Formspree delivery and actual HTTP security headers.
+8. Current-main test execution and production smoke tests after any merge.
+
+## 5. Release/merge policy
+
+- Reproduce each defect and record a minimal regression test.
+- Record exact file/function, root cause, severity and impact.
+- Fix only on an audit branch; do not commit directly to `main`.
+- Run all affected Node/browser suites and the full headless suite.
+- Update this register with fix commit, test evidence and PR link.
+- Merge only when the PR is mergeable and all required checks pass.
+- Verify the deployed Pages build and critical flows after merge.
+- Do not claim a third-party integration, Supabase RLS, real email delivery or production security is verified without access to the relevant live service and a successful test.
+
+## 6. Phase 1 conclusion
+
+The seven findings above are source/configuration-confirmed. The PR quality gate and full repository test suite have passed, but the site is **not yet Production Verified** as a secure, centralized, multi-user painter ERP. The audit remains open for deeper per-function review, production configuration, external integration checks, remediation of P1/P2 findings, merge and live production smoke testing.
