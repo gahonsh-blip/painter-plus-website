@@ -96,7 +96,39 @@ Additional scope: `css/style.css`, `sw.js`, `manifest.json`, `_headers`, `robots
 **Fix:** Replace the obsolete warning with the accurate list of existing icon assets.  
 **Verification:** Manifest references and repository tree compared; all three paths resolve.
 
-## 3. Existing test coverage discovered
+### PPW-009 — Staff routes are publicly served; noindex is not access control
+
+**Severity:** P1 — security boundary limitation  
+**Evidence:** Live fetches of `admin.html`, `worklog.html` and `erp.html` all returned HTTP 200. Their metadata includes `robots: noindex, nofollow`, and their visible UI relies on the Owner/Head client-side passcode prompt.  
+**Impact:** Search-engine exclusion does not prevent a visitor from requesting these routes or downloading their client-side JavaScript. The passcode prompt is not a trusted authorization boundary. This compounds PPW-002 and PPW-003.  
+**Required action:** Keep sensitive business data off static public assets. Enforce all sensitive reads/writes in a backend with authenticated identity and server-side role/RLS checks. `noindex` may remain as an indexing preference but must never be treated as security.  
+**Verification:** All three live routes fetched successfully with HTTP 200; server-side authorization was not available to verify.
+
+### PPW-010 — Portfolio and marketing claims require owner authenticity verification
+
+**Severity:** P2 — content/trust risk (owner confirmation required)  
+**Evidence:** The live portfolio shows eight named projects with specific locations, years and finish descriptions, but its project images are Unsplash-hosted stock images. The homepage also states `10+ Years`, `hundreds of clients`, `100% Satisfaction` and displays named testimonials.  
+**Impact:** If these are illustrative examples rather than documented Painter Plus jobs and verified customer feedback, visitors may reasonably interpret them as real project evidence and customer endorsements.  
+**Required action:** Owner to confirm every project, location, year, warranty and testimonial. Replace stock photos with approved real project photos, or clearly label the entries as illustrative examples. Do not silently invent evidence or rewrite claims without owner confirmation.  
+**Verification:** Live public content inspected; authenticity cannot be established from repository or public-page source alone.
+
+### PPW-011 — Public Team and Gallery currently show almost no crew/work evidence
+
+**Severity:** P2 — business-content readiness  
+**Evidence:** Live `team.html` shows one Head member and zero members for Owner, Supervisor, Painter and Helper roles. Live `gallery.html` states that no work photos have been added yet.  
+**Impact:** Public claims about an active in-house crew and painter-submitted work evidence are not currently supported by visible roster/gallery content. This may be expected for an early launch, but it weakens the trust journey for new customers.  
+**Required action:** Confirm the actual roster and publish approved profiles/work photos with consent. If the site is intentionally in demo mode, label the sections accordingly rather than implying populated production evidence.  
+**Verification:** Live page content fetched; no roster or gallery records were visible in the production browser context.
+
+## 4. Live production and static integrity checks
+
+- Firecrawl fetched all 16 repository HTML routes; all 16 completed with HTTP 200 and no scrape failures.
+- The public-site map discovered 11 indexable routes. Staff/application routes are marked `noindex, nofollow`; they are still directly requestable.
+- A source-level HTML integrity sweep across all 16 pages and 103 tracked files found zero missing local `href`/`src` references, zero broken local anchors, zero duplicate IDs and zero `img` elements missing `alt`.
+- The homepage rendered its expected headline, service sections, portfolio links, reviews panel and assistant shell. This is a content fetch, not a manual visual inspection on multiple physical devices.
+- External Formspree delivery, actual response security headers, offline behavior on a disconnected device and live Supabase/RLS behavior remain unverified.
+
+## 5. Existing test coverage discovered
 
 Node test files:
 
@@ -123,7 +155,7 @@ The combined headless runner includes Node suites plus browser checks for worklo
 
 **Executed on the PR merge tree:** run [49073636255](https://github.com/gahonsh-blip/painter-plus-website/actions/runs/49073636255) completed successfully. Nine Node suites reported 294 assertions passed and 0 failed; the Smart Bot Node suite also exited successfully. All 18 browser self-test/sweep stages completed, ending with `ALL BROWSER CHECKS PASSED`. This is a CI run on the PR tree, not a production/live-service verification.
 
-## 4. Items requiring runtime/code-path verification
+## 6. Items requiring runtime/code-path verification
 
 The following areas remain open and must not be reported as clean until executed and inspected:
 
@@ -136,7 +168,7 @@ The following areas remain open and must not be reported as clean until executed
 7. Production integrations: Formspree delivery and actual HTTP security headers.
 8. Current-main test execution and production smoke tests after any merge.
 
-## 5. Release/merge policy
+## 7. Release/merge policy
 
 - Reproduce each defect and record a minimal regression test.
 - Record exact file/function, root cause, severity and impact.
@@ -147,6 +179,6 @@ The following areas remain open and must not be reported as clean until executed
 - Verify the deployed Pages build and critical flows after merge.
 - Do not claim a third-party integration, Supabase RLS, real email delivery or production security is verified without access to the relevant live service and a successful test.
 
-## 6. Phase 1 conclusion
+## 8. Phase 1 conclusion
 
-The seven findings above are source/configuration-confirmed. The PR quality gate and full repository test suite have passed, but the site is **not yet Production Verified** as a secure, centralized, multi-user painter ERP. The audit remains open for deeper per-function review, production configuration, external integration checks, remediation of P1/P2 findings, merge and live production smoke testing.
+The source, live-content and documentation findings above are recorded with their evidence and verification limits. The PR quality gate and full repository test suite have passed, and all 16 live HTML routes returned HTTP 200. However, the site is **not yet Production Verified** as a secure, centralized, multi-user painter ERP. The audit remains open for deeper per-function review, production configuration, external integration checks, remediation of P1/P2 findings, merge and live production smoke testing.
