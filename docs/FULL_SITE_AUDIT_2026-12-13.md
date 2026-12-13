@@ -88,6 +88,14 @@ Additional scope: `css/style.css`, `sw.js`, `manifest.json`, `_headers`, `robots
 **Remediation status:** A quality job has now been added to the PR branch. Pages deployment depends on that job; pull requests run QA without deploying. The job is pinned to Ubuntu 24.04 because the initial ubuntu-latest runner resolved to Ubuntu 26.04, which Playwright 1.57.0 did not support.  
 **Verification:** PR run [49073636255](https://github.com/gahonsh-blip/painter-plus-website/actions/runs/49073636255) passed on commit `b690812f16147ec99c3f4c6780dd637d35b8979a`. Repository branch protection should still be configured to require this check; that setting is not changed by this workflow file.
 
+### PPW-008 — README incorrectly reports that existing PWA icons are missing
+
+**Severity:** P3 — documentation accuracy  
+**Evidence:** `manifest.json` references `./images/icon-192.png`, `./images/icon-512.png` and `./images/icon-maskable-512.png`; all three files exist in the repository tree. The README's PWA section still claimed that the first two files did not exist.  
+**Impact:** Operators may waste time attempting to add assets that are already present, and the setup guide contradicts the actual project state.  
+**Fix:** Replace the obsolete warning with the accurate list of existing icon assets.  
+**Verification:** Manifest references and repository tree compared; all three paths resolve.
+
 ## 3. Existing test coverage discovered
 
 Node test files:
