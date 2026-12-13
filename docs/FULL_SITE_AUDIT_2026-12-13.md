@@ -85,8 +85,8 @@ Additional scope: `css/style.css`, `sw.js`, `manifest.json`, `_headers`, `robots
 **Severity:** P1 — release quality gap  
 **Evidence:** `.github/workflows/static.yml` checks out files, stages public assets and deploys Pages; it has no test job or `needs` dependency on tests.  
 **Impact:** A successful Pages deployment only proves that the deploy action completed; it does not prove that unit tests, browser self-tests or page sweeps passed.  
-**Required action:** Add a required quality job before deployment and run the existing headless test harness on pull requests and main pushes. Configure repository branch protection to require the resulting check if the repository settings permit it.  
-**Verification:** Workflow inspected. The current test suite has not yet been executed on this baseline in this phase.
+**Remediation status:** A quality job has now been added to the PR branch. Pages deployment depends on that job; pull requests run QA without deploying. The job is pinned to Ubuntu 24.04 because the initial ubuntu-latest runner resolved to Ubuntu 26.04, which Playwright 1.57.0 did not support.  
+**Verification:** PR run [49073636255](https://github.com/gahonsh-blip/painter-plus-website/actions/runs/49073636255) passed on commit `b690812f16147ec99c3f4c6780dd637d35b8979a`. Repository branch protection should still be configured to require this check; that setting is not changed by this workflow file.
 
 ## 3. Existing test coverage discovered
 
@@ -111,7 +111,9 @@ Shell runners (15):
 - `run-portfolio-selftest.sh`, `run-profile-selftest.sh`, `run-reviews-selftest.sh`
 - `run-team-selftest.sh`, `run-wl-erp-selftest.sh`, `run-wl-selftest.sh`
 
-The combined headless runner includes Node suites plus browser checks for worklog, ERP, worklog-to-ERP, team, gallery, profile, auth/RBAC, admin, paint/photo, color studio, UI, portfolio injection, reviews, contact prefill, corrupt storage, hidden elements, visitor exposure and full-page error sweep. These are discovered test capabilities, not a claim that they passed on the audit baseline.
+The combined headless runner includes Node suites plus browser checks for worklog, ERP, worklog-to-ERP, team, gallery, profile, auth/RBAC, admin, paint/photo, color studio, UI, portfolio injection, reviews, contact prefill, corrupt storage, hidden elements, visitor exposure and full-page error sweep.  
+
+**Executed on the PR merge tree:** run [49073636255](https://github.com/gahonsh-blip/painter-plus-website/actions/runs/49073636255) completed successfully. Nine Node suites reported 294 assertions passed and 0 failed; the Smart Bot Node suite also exited successfully. All 18 browser self-test/sweep stages completed, ending with `ALL BROWSER CHECKS PASSED`. This is a CI run on the PR tree, not a production/live-service verification.
 
 ## 4. Items requiring runtime/code-path verification
 
@@ -139,4 +141,4 @@ The following areas remain open and must not be reported as clean until executed
 
 ## 6. Phase 1 conclusion
 
-The seven findings above are source/configuration-confirmed. The site is **not yet Production Verified** as a secure, centralized, multi-user painter ERP. The audit is intentionally open: runtime checks, detailed module review, fixes, PR/CI, merge and production verification are still outstanding.
+The seven findings above are source/configuration-confirmed. The PR quality gate and full repository test suite have passed, but the site is **not yet Production Verified** as a secure, centralized, multi-user painter ERP. The audit remains open for deeper per-function review, production configuration, external integration checks, remediation of P1/P2 findings, merge and live production smoke testing.
