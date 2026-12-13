@@ -29,7 +29,30 @@ Application modules in scope:
 
 Additional scope: `css/style.css`, `sw.js`, `manifest.json`, `_headers`, `robots.txt`, `sitemap.xml`, contact and privacy integrations, test harnesses and GitHub Pages workflow.
 
-## 2. Confirmed findings
+## 2. Per-page live verification
+
+All 16 routes returned HTTP 200 in the live fetch. The status below describes what was actually visible in the deployed page content, not a claim that every external integration works.
+
+| Page | Live result / page-specific note |
+|---|---|
+| `index.html` | Homepage rendered. Contains Unsplash-hosted portfolio imagery, 10+ years / hundreds of clients / 100% satisfaction claims and named testimonials that need owner verification (PPW-010). |
+| `about.html` | About, mission, vision and values content rendered; no runtime failure surfaced in the full browser sweep. |
+| `services.html` | Interior, exterior, putty/primer, texture, waterproofing and warranty service content rendered. Warranty claim needs owner confirmation (PPW-010). |
+| `portfolio.html` | Eight project cards rendered with named locations, years and finishes; images are Unsplash stock images, not verified original job photos (PPW-010). |
+| `contact.html` | Form and phone/email/WhatsApp contact details rendered. Formspree delivery was not submitted or verified (PPW-005). |
+| `team.html` | Only one Head member appears; Owner, Supervisor, Painter and Helper counts are zero (PPW-011). |
+| `gallery.html` | Empty gallery state: no work photos visible (PPW-011). |
+| `painter-profile.html` | Gahonsh Head profile rendered; rating currently shows no reviews. Verify profile and experience claims with the owner. |
+| `login.html` | HTTP 200, `noindex,nofollow`; account interface is served publicly and depends on the configured local provider (PPW-001, PPW-009). |
+| `admin.html` | HTTP 200, `noindex,nofollow`; page explicitly says data is saved in this browser and shows a client-side passcode gate (PPW-002, PPW-003, PPW-009). |
+| `worklog.html` | HTTP 200, `noindex,nofollow`; crew passcode gate is client-side and work entries use browser-local storage (PPW-002, PPW-003, PPW-009). |
+| `erp.html` | HTTP 200, `noindex,nofollow`; local Owner/Head gate, project approvals and invoice UI rendered; customer receipts/advance tracking is absent (PPW-009, PPW-012). |
+| `color-studio.html` | Live demo room and paint estimate rendered; browser self-tests cover scene switching, surface selection, colour scheme and quote parameter generation. |
+| `privacy.html` | Live text says no third-party sharing, which conflicts with the Formspree form processor (PPW-006). |
+| `terms.html` | Live terms state 50% advance and 50% on completion; the ERP has no customer payment ledger (PPW-012). |
+| `offline.html` | HTTP 200 and fallback text rendered; actual disconnected-device behavior still needs a real offline test. |
+
+## 3. Confirmed findings
 
 ### PPW-001 — Production authentication is not configured
 
