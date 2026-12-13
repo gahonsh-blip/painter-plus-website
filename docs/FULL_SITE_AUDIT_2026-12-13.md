@@ -86,6 +86,14 @@ All 16 routes returned HTTP 200 in the live fetch. The status below describes wh
 **Fix merged:** PR [#23](https://github.com/gahonsh-blip/painter-plus-website/pull/23), commit `e5684e81f327c6475b23ce17ba062a7821686c00`. The source cache marker is v43, the deploy workflow stamps the deployed `_site/sw.js` with the exact main commit SHA on every Pages deployment, and static integrity CI verifies the source marker, precache asset paths and deployment stamping.  
 **Verification:** Main run [49075085130](https://github.com/gahonsh-blip/painter-plus-website/actions/runs/49075085130) passed the full quality suite and Pages deployment. The live `sw.js` returned HTTP 200 and contained `painter-plus-e5684e81f327c6475b23ce17ba062a7821686c00`, confirming the deployment stamp. A physical-device offline/upgrade test remains required.
 
+### PPW-015 — GitHub Actions still used deprecated Node 20 action runtimes
+
+**Severity:** P3 — CI maintenance/reliability  
+**Evidence:** The successful main CI run emitted GitHub runner deprecation warnings for `actions/checkout@v4`, `actions/setup-node@v4` and `actions/setup-python@v5`, which target Node 20 and are being forced to run on Node 24.  
+**Impact:** The workflow currently passes, but it relies on a compatibility bridge that may be removed in a future runner update.  
+**Fix in PR #24:** Upgrade to `actions/checkout@v5`, `actions/setup-node@v5` and `actions/setup-python@v6`, which use the supported Node 24 runtime.  
+**Verification:** CI rerun is pending this PR.
+
 ## 3. Confirmed findings
 
 ### PPW-001 — Production authentication is not configured
