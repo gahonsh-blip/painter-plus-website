@@ -80,22 +80,6 @@ All 16 routes returned HTTP 200 in the live fetch. The status below describes wh
 
 ## 3. Confirmed findings
 
-### PPW-014 — Service-worker cache version was not changing with deployed assets
-
-**Severity:** P2 — stale-content/PWA reliability  
-**Evidence:** `sw.js` used the fixed cache name `painter-plus-v42` and its fetch handler returned cached responses before attempting the network. The Pages workflow copied `sw.js` unchanged on each deployment. A deploy that changed HTML/JS/CSS but not `sw.js` did not force existing installed clients to install a new worker/cache.  
-**Impact:** Existing PWA users could continue seeing old cached pages or scripts after a successful deployment, even though a fresh visitor received the new files. The recent privacy-page update was exposed to this risk.  
-**Fix merged:** PR [#23](https://github.com/gahonsh-blip/painter-plus-website/pull/23), commit `e5684e81f327c6475b23ce17ba062a7821686c00`. The source cache marker is v43, the deploy workflow stamps the deployed `_site/sw.js` with the exact main commit SHA on every Pages deployment, and static integrity CI verifies the source marker, precache asset paths and deployment stamping.  
-**Verification:** Main run [49075085130](https://github.com/gahonsh-blip/painter-plus-website/actions/runs/49075085130) passed the full quality suite and Pages deployment. The live `sw.js` returned HTTP 200 and contained the deployed commit SHA. After the later PR #24 deployment, run [49075491196](https://github.com/gahonsh-blip/painter-plus-website/actions/runs/49075491196) also passed and the live cache name was `painter-plus-b2be59284bb21bfd5c3df91c4887dae48d6630b4`. A physical-device offline/upgrade test remains required.
-
-### PPW-015 — GitHub Actions still used deprecated Node 20 action runtimes
-
-**Severity:** P3 — CI maintenance/reliability  
-**Evidence:** The successful main CI run emitted GitHub runner deprecation warnings for `actions/checkout@v4`, `actions/setup-node@v4` and `actions/setup-python@v5`, which target Node 20 and are being forced to run on Node 24.  
-**Impact:** The workflow currently passes, but it relies on a compatibility bridge that may be removed in a future runner update.  
-**Fix merged:** PR [#24](https://github.com/gahonsh-blip/painter-plus-website/pull/24) upgraded to `actions/checkout@v5`, `actions/setup-node@v5` and `actions/setup-python@v6`, which use the supported Node 24 runtime.  
-**Verification:** PR run [49075394446](https://github.com/gahonsh-blip/painter-plus-website/actions/runs/49075394446) passed; its logs no longer contain the Node 20 deprecation warning. A separate `punycode` dependency deprecation warning remains in runner cleanup and has not been traced to application code.
-
 ### PPW-001 — Production authentication is not configured
 
 **Severity:** P1 — production-readiness/security limitation  
@@ -201,6 +185,23 @@ All 16 routes returned HTTP 200 in the live fetch. The status below describes wh
 **Impact:** A customer cannot create a distinct client account through the current registration flow. The review engine accepts active signed-in accounts, but the available account journey is a crew/painter journey, not a customer journey.  
 **Required action:** Decide whether customers should be able to register and review. If yes, add a least-privilege `client` account type and explicit customer registration/approval rules, with tests proving clients can submit reviews but cannot access crew/admin/worklog/ERP functions. If not, change public copy and module comments so they do not promise client reviews.  
 **Verification:** Compared live homepage copy, `auth.js` role whitelist, `login.html` registration form and reviews engine. No client role or client registration path found.
+
+### PPW-014 — Service-worker cache version was not changing with deployed assets
+
+**Severity:** P2 — stale-content/PWA reliability  
+**Evidence:** `sw.js` used the fixed cache name `painter-plus-v42` and its fetch handler returned cached responses before attempting the network. The Pages workflow copied `sw.js` unchanged on each deployment. A deploy that changed HTML/JS/CSS but not `sw.js` did not force existing installed clients to install a new worker/cache.  
+**Impact:** Existing PWA users could continue seeing old cached pages or scripts after a successful deployment, even though a fresh visitor received the new files. The recent privacy-page update was exposed to this risk.  
+**Fix merged:** PR [#23](https://github.com/gahonsh-blip/painter-plus-website/pull/23), commit `e5684e81f327c6475b23ce17ba062a7821686c00`. The source cache marker is v43, the deploy workflow stamps the deployed `_site/sw.js` with the exact main commit SHA on every Pages deployment, and static integrity CI verifies the source marker, precache asset paths and deployment stamping.  
+**Verification:** Main run [49075085130](https://github.com/gahonsh-blip/painter-plus-website/actions/runs/49075085130) passed the full quality suite and Pages deployment. The live `sw.js` returned HTTP 200 and contained the deployed commit SHA. After the later PR #24 deployment, run [49075491196](https://github.com/gahonsh-blip/painter-plus-website/actions/runs/49075491196) also passed and the live cache name was `painter-plus-b2be59284bb21bfd5c3df91c4887dae48d6630b4`. A physical-device offline/upgrade test remains required.
+
+### PPW-015 — GitHub Actions still used deprecated Node 20 action runtimes
+
+**Severity:** P3 — CI maintenance/reliability  
+**Evidence:** The successful main CI run emitted GitHub runner deprecation warnings for `actions/checkout@v4`, `actions/setup-node@v4` and `actions/setup-python@v5`, which target Node 20 and are being forced to run on Node 24.  
+**Impact:** The workflow currently passes, but it relies on a compatibility bridge that may be removed in a future runner update.  
+**Fix merged:** PR [#24](https://github.com/gahonsh-blip/painter-plus-website/pull/24) upgraded to `actions/checkout@v5`, `actions/setup-node@v5` and `actions/setup-python@v6`, which use the supported Node 24 runtime.  
+**Verification:** PR run [49075394446](https://github.com/gahonsh-blip/painter-plus-website/actions/runs/49075394446) passed; its logs no longer contain the Node 20 deprecation warning. A separate `punycode` dependency deprecation warning remains in runner cleanup and has not been traced to application code.
+
 
 ## 4. Live production and static integrity checks
 
