@@ -72,6 +72,13 @@ jobs:
                -o -path '*_site/tests/*' \) | grep -q .; then
             echo "::error::Internal files leaked into the staged site"; exit 1
           fi
+      - name: Stamp service-worker cache with the deployed commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          sed -i "s/painter-plus-v[0-9][0-9]*/painter-plus-${GITHUB_SHA}/" _site/sw.js
+          grep -Fq "painter-plus-${GITHUB_SHA}" _site/sw.js
+          head -n 1 _site/sw.js
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
