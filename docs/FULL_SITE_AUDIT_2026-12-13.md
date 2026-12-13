@@ -100,8 +100,9 @@ All 16 routes returned HTTP 200 in the live fetch. The status below describes wh
 **Severity:** P2 — privacy/compliance content gap  
 **Evidence:** `privacy.html` says personal information is not shared with third parties, while the contact form submits data to Formspree. The policy also omits clear detail about local browser account/worklog storage, retention, deletion and user choices.  
 **Impact:** Visitors may receive an incomplete or misleading explanation of how form data is processed.  
-**Required action:** Update the policy after confirming the actual Formspree account/data flow and business retention practices. Describe the processor, data collected, purpose, retention/deletion contact and local-device storage accurately. Legal review may be appropriate.  
-**Verification:** Policy and form source compared; no legal opinion is provided.
+**Fix proposed in PR #21:** The policy now discloses that the contact form sends the submitted name, phone, email and message to Formspree, and explains browser-local account/worklog storage and the access/correction/deletion contact path.  
+**Still required:** Owner must confirm the Formspree account and retention period and obtain jurisdiction-specific legal review before treating the policy as final.  
+**Verification:** Wording compared with the live form action and localStorage implementation; no legal opinion is provided.
 
 ### PPW-007 — Existing deployment workflow does not run the test suite as a deployment gate
 
