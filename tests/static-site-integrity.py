@@ -110,8 +110,10 @@ def main():
     sw_path = ROOT / "sw.js"
     if sw_path.exists():
         sw_text = sw_path.read_text(encoding="utf-8")
-        if "const CACHE_NAME = 'painter-plus-v43';" not in sw_text:
-            ERRORS.append("sw.js: source cache marker must be bumped to painter-plus-v43")
+        cache_line = next((line for line in sw_text.splitlines() if "const CACHE_NAME" in line), "")
+        version = cache_line.split("painter-plus-v", 1)[1].split("'", 1)[0] if "painter-plus-v" in cache_line else ""
+        if not version.isdigit() or int(version) < 43:
+            ERRORS.append("sw.js: source cache version must be a numeric version >= 43")
         for line in sw_text.splitlines():
             line = line.strip()
             if line.startswith("`${BASE_PATH}") and line.endswith("`,"):
@@ -120,6 +122,12 @@ def main():
                     ERRORS.append(f"sw.js: precache asset does not exist ('{rel}')")
     else:
         ERRORS.append("sw.js: service worker file is missing")
+
+    workflow_path = ROOT / ".github" / "workflows" / "static.yml"
+    if workflow_path.exists():
+        workflow_text = workflow_path.read_text(encoding="utf-8")
+        if "Stamp service-worker cache with the deployed commit" not in workflow_text or "painter-plus-${GITHUB_SHA}" not in workflow_text:
+            ERRORS.append("static.yml: deployment must stamp the service-worker cache with GITHUB_SHA")
 
     print(f"Pages checked: {len(PAGES)}")
     print(f"Local references checked: {CHECKED_REFS}")
