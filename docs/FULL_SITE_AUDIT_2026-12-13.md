@@ -151,6 +151,14 @@ All 16 routes returned HTTP 200 in the live fetch. The status below describes wh
 **Required action:** Confirm whether payment tracking is in scope. If yes, add a separate payment ledger with partial receipts, dates, methods/reference, receipt numbers, outstanding balance and audit history; do not conflate invoice total with paid amount. If payment tracking is intentionally out of scope, revise the Terms/ERP description so the boundary is clear.  
 **Verification:** Compared live Terms content with ERP data shape and UI source; no payment-ledger fields or payment-entry workflow found.
 
+### PPW-013 — Client reviews are advertised, but registration only creates painter accounts
+
+**Severity:** P2 — customer feedback workflow gap  
+**Evidence:** The live homepage invites both team and clients to add ratings. `js/reviews.js` comments that client accounts can rate/review, but `js/auth.js` defines only `admin`, `head` and `painter` roles. The registration form in `login.html` has no account-type choice and says new accounts are pending Admin/Head approval; account creation defaults to `painter`.  
+**Impact:** A customer cannot create a distinct client account through the current registration flow. The review engine accepts active signed-in accounts, but the available account journey is a crew/painter journey, not a customer journey.  
+**Required action:** Decide whether customers should be able to register and review. If yes, add a least-privilege `client` account type and explicit customer registration/approval rules, with tests proving clients can submit reviews but cannot access crew/admin/worklog/ERP functions. If not, change public copy and module comments so they do not promise client reviews.  
+**Verification:** Compared live homepage copy, `auth.js` role whitelist, `login.html` registration form and reviews engine. No client role or client registration path found.
+
 ## 4. Live production and static integrity checks
 
 - Firecrawl fetched all 16 repository HTML routes; all 16 completed with HTTP 200 and no scrape failures.
