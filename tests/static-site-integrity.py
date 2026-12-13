@@ -107,6 +107,20 @@ def main():
         except (OSError, json.JSONDecodeError) as exc:
             ERRORS.append(f"manifest.json: invalid JSON ({exc})")
 
+    sw_path = ROOT / "sw.js"
+    if sw_path.exists():
+        sw_text = sw_path.read_text(encoding="utf-8")
+        if "const CACHE_NAME = 'painter-plus-v43';" not in sw_text:
+            ERRORS.append("sw.js: source cache marker must be bumped to painter-plus-v43")
+        for line in sw_text.splitlines():
+            line = line.strip()
+            if line.startswith("`${BASE_PATH}") and line.endswith("`,"):
+                rel = line[len("`${BASE_PATH}"): -2]
+                if rel and not (ROOT / rel).exists():
+                    ERRORS.append(f"sw.js: precache asset does not exist ('{rel}')")
+    else:
+        ERRORS.append("sw.js: service worker file is missing")
+
     print(f"Pages checked: {len(PAGES)}")
     print(f"Local references checked: {CHECKED_REFS}")
     print(f"Images checked for alt text: {CHECKED_IMAGES}")
