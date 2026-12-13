@@ -296,7 +296,7 @@ The site is installable and works offline:
 - `sw.js` — caches core pages/CSS/JS for offline use, falls back to `offline.html`.
 - `js/script.js` registers the service worker.
 
-> Note: the HEAD `manifest.json` references icon files (`icon-192.png`, `icon-512.png`) that do **not** exist in `images/` yet. Either add these icons or remove the icon entries.
+The three manifest icon assets are present in `images/`: `icon-192.png`, `icon-512.png` and `icon-maskable-512.png`.
 
 ## 🔧 Local development
 

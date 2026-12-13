@@ -43,6 +43,8 @@ jobs:
           test -n "$CHROME"
           sudo ln -sf "$CHROME" /usr/local/bin/chromium
           chromium --version
+      - name: Check local HTML links, anchors, images and PWA icons
+        run: python tests/static-site-integrity.py
       - name: Run complete unit and browser regression suite
         run: bash tests/run-all-headless.sh 8170
 

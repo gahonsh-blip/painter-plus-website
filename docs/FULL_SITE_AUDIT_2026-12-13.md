@@ -29,7 +29,30 @@ Application modules in scope:
 
 Additional scope: `css/style.css`, `sw.js`, `manifest.json`, `_headers`, `robots.txt`, `sitemap.xml`, contact and privacy integrations, test harnesses and GitHub Pages workflow.
 
-## 2. Confirmed findings
+## 2. Per-page live verification
+
+All 16 routes returned HTTP 200 in the live fetch. The status below describes what was actually visible in the deployed page content, not a claim that every external integration works.
+
+| Page | Live result / page-specific note |
+|---|---|
+| `index.html` | Homepage rendered. Contains Unsplash-hosted portfolio imagery, 10+ years / hundreds of clients / 100% satisfaction claims and named testimonials that need owner verification (PPW-010). |
+| `about.html` | About, mission, vision and values content rendered; no runtime failure surfaced in the full browser sweep. |
+| `services.html` | Interior, exterior, putty/primer, texture, waterproofing and warranty service content rendered. Warranty claim needs owner confirmation (PPW-010). |
+| `portfolio.html` | Eight project cards rendered with named locations, years and finishes; images are Unsplash stock images, not verified original job photos (PPW-010). |
+| `contact.html` | Form and phone/email/WhatsApp contact details rendered. Formspree delivery was not submitted or verified (PPW-005). |
+| `team.html` | Only one Head member appears; Owner, Supervisor, Painter and Helper counts are zero (PPW-011). |
+| `gallery.html` | Empty gallery state: no work photos visible (PPW-011). |
+| `painter-profile.html` | Gahonsh Head profile rendered; rating currently shows no reviews. Verify profile and experience claims with the owner. |
+| `login.html` | HTTP 200, `noindex,nofollow`; account interface is served publicly and depends on the configured local provider (PPW-001, PPW-009). |
+| `admin.html` | HTTP 200, `noindex,nofollow`; page explicitly says data is saved in this browser and shows a client-side passcode gate (PPW-002, PPW-003, PPW-009). |
+| `worklog.html` | HTTP 200, `noindex,nofollow`; crew passcode gate is client-side and work entries use browser-local storage (PPW-002, PPW-003, PPW-009). |
+| `erp.html` | HTTP 200, `noindex,nofollow`; local Owner/Head gate, project approvals and invoice UI rendered; customer receipts/advance tracking is absent (PPW-009, PPW-012). |
+| `color-studio.html` | Live demo room and paint estimate rendered; browser self-tests cover scene switching, surface selection, colour scheme and quote parameter generation. |
+| `privacy.html` | Live text says no third-party sharing, which conflicts with the Formspree form processor (PPW-006). |
+| `terms.html` | Live terms state 50% advance and 50% on completion; the ERP has no customer payment ledger (PPW-012). |
+| `offline.html` | HTTP 200 and fallback text rendered; actual disconnected-device behavior still needs a real offline test. |
+
+## 3. Confirmed findings
 
 ### PPW-001 — Production authentication is not configured
 
@@ -37,7 +60,7 @@ Additional scope: `css/style.css`, `sw.js`, `manifest.json`, `_headers`, `robots
 **Evidence:** `js/auth-config.js` selects `provider: 'local'`; Supabase URL and publishable key are empty.  
 **Impact:** Accounts are device/browser-local. This does not provide server-backed identity, cross-device sessions or server-enforced authorization.  
 **Important qualification:** The source comments and `docs/AUTH.md` explicitly describe local mode as Demo / small-crew only. This is a documented deployment configuration limitation, not evidence that the provider silently misrepresents itself.  
-**Required action:** Decide whether this site is intended for real multi-user business use. If yes, configure the Supabase provider and verify the deployed schema, RLS policies, recovery flow and negative authorization cases. Never put a service-role key in browser code.  
+**Required action:** Decide whether this site is intended for real multi-user business use. If yes, configure the Supabase provider and verify the deployed schema, RLS policies, recovery flow and negative authorization cases. Never put a service-role key in browser code. The connected Supabase account currently exposes a project named `freelancing` only; no dedicated Painter Plus project was identified. Do not reuse the Freelancing database for Painter Plus. A separate project must be selected/provisioned before production auth work.  
 **Verification:** Configuration inspected; live Supabase connectivity and RLS verification not performed in this phase.
 
 ### PPW-002 — Team passcode gate is client-side, not server authorization
@@ -77,8 +100,9 @@ Additional scope: `css/style.css`, `sw.js`, `manifest.json`, `_headers`, `robots
 **Severity:** P2 — privacy/compliance content gap  
 **Evidence:** `privacy.html` says personal information is not shared with third parties, while the contact form submits data to Formspree. The policy also omits clear detail about local browser account/worklog storage, retention, deletion and user choices.  
 **Impact:** Visitors may receive an incomplete or misleading explanation of how form data is processed.  
-**Required action:** Update the policy after confirming the actual Formspree account/data flow and business retention practices. Describe the processor, data collected, purpose, retention/deletion contact and local-device storage accurately. Legal review may be appropriate.  
-**Verification:** Policy and form source compared; no legal opinion is provided.
+**Fix proposed in PR #21:** The policy now discloses that the contact form sends the submitted name, phone, email and message to Formspree, and explains browser-local account/worklog storage and the access/correction/deletion contact path.  
+**Still required:** Owner must confirm the Formspree account and retention period and obtain jurisdiction-specific legal review before treating the policy as final.  
+**Verification:** Wording compared with the live form action and localStorage implementation; no legal opinion is provided.
 
 ### PPW-007 — Existing deployment workflow does not run the test suite as a deployment gate
 
@@ -88,7 +112,63 @@ Additional scope: `css/style.css`, `sw.js`, `manifest.json`, `_headers`, `robots
 **Remediation status:** A quality job has now been added to the PR branch. Pages deployment depends on that job; pull requests run QA without deploying. The job is pinned to Ubuntu 24.04 because the initial ubuntu-latest runner resolved to Ubuntu 26.04, which Playwright 1.57.0 did not support.  
 **Verification:** PR run [49073636255](https://github.com/gahonsh-blip/painter-plus-website/actions/runs/49073636255) passed on commit `b690812f16147ec99c3f4c6780dd637d35b8979a`. Repository branch protection should still be configured to require this check; that setting is not changed by this workflow file.
 
-## 3. Existing test coverage discovered
+### PPW-008 — README incorrectly reports that existing PWA icons are missing
+
+**Severity:** P3 — documentation accuracy  
+**Evidence:** `manifest.json` references `./images/icon-192.png`, `./images/icon-512.png` and `./images/icon-maskable-512.png`; all three files exist in the repository tree. The README's PWA section still claimed that the first two files did not exist.  
+**Impact:** Operators may waste time attempting to add assets that are already present, and the setup guide contradicts the actual project state.  
+**Fix:** Replace the obsolete warning with the accurate list of existing icon assets.  
+**Verification:** Manifest references and repository tree compared; all three paths resolve.
+
+### PPW-009 — Staff routes are publicly served; noindex is not access control
+
+**Severity:** P1 — security boundary limitation  
+**Evidence:** Live fetches of `admin.html`, `worklog.html` and `erp.html` all returned HTTP 200. Their metadata includes `robots: noindex, nofollow`, and their visible UI relies on the Owner/Head client-side passcode prompt.  
+**Impact:** Search-engine exclusion does not prevent a visitor from requesting these routes or downloading their client-side JavaScript. The passcode prompt is not a trusted authorization boundary. This compounds PPW-002 and PPW-003.  
+**Required action:** Keep sensitive business data off static public assets. Enforce all sensitive reads/writes in a backend with authenticated identity and server-side role/RLS checks. `noindex` may remain as an indexing preference but must never be treated as security.  
+**Verification:** All three live routes fetched successfully with HTTP 200; server-side authorization was not available to verify.
+
+### PPW-010 — Portfolio and marketing claims require owner authenticity verification
+
+**Severity:** P2 — content/trust risk (owner confirmation required)  
+**Evidence:** The live portfolio shows eight named projects with specific locations, years and finish descriptions, but its project images are Unsplash-hosted stock images. The homepage also states `10+ Years`, `hundreds of clients`, `100% Satisfaction` and displays named testimonials.  
+**Impact:** If these are illustrative examples rather than documented Painter Plus jobs and verified customer feedback, visitors may reasonably interpret them as real project evidence and customer endorsements.  
+**Required action:** Owner to confirm every project, location, year, warranty and testimonial. Replace stock photos with approved real project photos, or clearly label the entries as illustrative examples. Do not silently invent evidence or rewrite claims without owner confirmation.  
+**Verification:** Live public content inspected; authenticity cannot be established from repository or public-page source alone.
+
+### PPW-011 — Public Team and Gallery currently show almost no crew/work evidence
+
+**Severity:** P2 — business-content readiness  
+**Evidence:** Live `team.html` shows one Head member and zero members for Owner, Supervisor, Painter and Helper roles. Live `gallery.html` states that no work photos have been added yet.  
+**Impact:** Public claims about an active in-house crew and painter-submitted work evidence are not currently supported by visible roster/gallery content. This may be expected for an early launch, but it weakens the trust journey for new customers.  
+**Required action:** Confirm the actual roster and publish approved profiles/work photos with consent. If the site is intentionally in demo mode, label the sections accordingly rather than implying populated production evidence.  
+**Verification:** Live page content fetched; no roster or gallery records were visible in the production browser context.
+
+### PPW-012 — ERP generates invoices but has no customer payment/advance ledger
+
+**Severity:** P2 — financial workflow gap  
+**Evidence:** Live `terms.html` specifies 50% advance and 50% on completion. In `js/erp.js`, `addBill()` stores invoice number, date, note, total amount, area, paint/labour amounts and covered work dates; there is no payment/receipt collection, amount-paid, payment-method, payment-date or outstanding-balance field. The ERP page exposes bill generation/recording but no payment-entry workflow.  
+**Impact:** The system can record that work was invoiced, but cannot reliably reconcile the promised advance, partial receipts, final settlement or remaining customer balance. An invoice being recorded is not proof it was paid.  
+**Required action:** Confirm whether payment tracking is in scope. If yes, add a separate payment ledger with partial receipts, dates, methods/reference, receipt numbers, outstanding balance and audit history; do not conflate invoice total with paid amount. If payment tracking is intentionally out of scope, revise the Terms/ERP description so the boundary is clear.  
+**Verification:** Compared live Terms content with ERP data shape and UI source; no payment-ledger fields or payment-entry workflow found.
+
+### PPW-013 — Client reviews are advertised, but registration only creates painter accounts
+
+**Severity:** P2 — customer feedback workflow gap  
+**Evidence:** The live homepage invites both team and clients to add ratings. `js/reviews.js` comments that client accounts can rate/review, but `js/auth.js` defines only `admin`, `head` and `painter` roles. The registration form in `login.html` has no account-type choice and says new accounts are pending Admin/Head approval; account creation defaults to `painter`.  
+**Impact:** A customer cannot create a distinct client account through the current registration flow. The review engine accepts active signed-in accounts, but the available account journey is a crew/painter journey, not a customer journey.  
+**Required action:** Decide whether customers should be able to register and review. If yes, add a least-privilege `client` account type and explicit customer registration/approval rules, with tests proving clients can submit reviews but cannot access crew/admin/worklog/ERP functions. If not, change public copy and module comments so they do not promise client reviews.  
+**Verification:** Compared live homepage copy, `auth.js` role whitelist, `login.html` registration form and reviews engine. No client role or client registration path found.
+
+## 4. Live production and static integrity checks
+
+- Firecrawl fetched all 16 repository HTML routes; all 16 completed with HTTP 200 and no scrape failures.
+- The public-site map discovered 11 indexable routes. Staff/application routes are marked `noindex, nofollow`; they are still directly requestable.
+- A source-level HTML integrity sweep across all 16 pages and 103 tracked files found zero missing local `href`/`src` references, zero broken local anchors, zero duplicate IDs and zero `img` elements missing `alt`.
+- The homepage rendered its expected headline, service sections, portfolio links, reviews panel and assistant shell. This is a content fetch, not a manual visual inspection on multiple physical devices.
+- External Formspree delivery, actual response security headers, offline behavior on a disconnected device and live Supabase/RLS behavior remain unverified.
+
+## 5. Existing test coverage discovered
 
 Node test files:
 
@@ -115,7 +195,7 @@ The combined headless runner includes Node suites plus browser checks for worklo
 
 **Executed on the PR merge tree:** run [49073636255](https://github.com/gahonsh-blip/painter-plus-website/actions/runs/49073636255) completed successfully. Nine Node suites reported 294 assertions passed and 0 failed; the Smart Bot Node suite also exited successfully. All 18 browser self-test/sweep stages completed, ending with `ALL BROWSER CHECKS PASSED`. This is a CI run on the PR tree, not a production/live-service verification.
 
-## 4. Items requiring runtime/code-path verification
+## 6. Items requiring runtime/code-path verification
 
 The following areas remain open and must not be reported as clean until executed and inspected:
 
@@ -128,7 +208,7 @@ The following areas remain open and must not be reported as clean until executed
 7. Production integrations: Formspree delivery and actual HTTP security headers.
 8. Current-main test execution and production smoke tests after any merge.
 
-## 5. Release/merge policy
+## 7. Release/merge policy
 
 - Reproduce each defect and record a minimal regression test.
 - Record exact file/function, root cause, severity and impact.
@@ -139,6 +219,6 @@ The following areas remain open and must not be reported as clean until executed
 - Verify the deployed Pages build and critical flows after merge.
 - Do not claim a third-party integration, Supabase RLS, real email delivery or production security is verified without access to the relevant live service and a successful test.
 
-## 6. Phase 1 conclusion
+## 8. Phase 1 conclusion
 
-The seven findings above are source/configuration-confirmed. The PR quality gate and full repository test suite have passed, but the site is **not yet Production Verified** as a secure, centralized, multi-user painter ERP. The audit remains open for deeper per-function review, production configuration, external integration checks, remediation of P1/P2 findings, merge and live production smoke testing.
+The source, live-content and documentation findings above are recorded with their evidence and verification limits. The PR quality gate and full repository test suite have passed, and all 16 live HTML routes returned HTTP 200. However, the site is **not yet Production Verified** as a secure, centralized, multi-user painter ERP. The audit remains open for deeper per-function review, production configuration, external integration checks, remediation of P1/P2 findings, merge and live production smoke testing.
