@@ -52,6 +52,32 @@ All 16 routes returned HTTP 200 in the live fetch. The status below describes wh
 | `terms.html` | Live terms state 50% advance and 50% on completion; the ERP has no customer payment ledger (PPW-012). |
 | `offline.html` | HTTP 200 and fallback text rendered; actual disconnected-device behavior still needs a real offline test. |
 
+### Module-by-module review matrix
+
+| JavaScript module | Main responsibility inspected | Test/evidence and current outcome |
+|---|---|---|
+| `auth-config.js` | Provider selection, Supabase URL/key and password policy | Default is local; Supabase URL/key are empty (PPW-001). |
+| `auth.js` | Registration, login, PBKDF2 password hashing, sessions, roles, permissions and recovery | Passwords use salted PBKDF2-SHA256; 47 auth tests and 10 Supabase-auth tests are present and passed. Local accounts/roles still live in browser storage; roles are admin/head/painter only (PPW-001, PPW-013). |
+| `accounts-page.js` | Admin account list, approvals, suspension, roles, edit rights, password reset and recovery codes | Covered by auth/admin browser tests. UI authorization is not a substitute for backend enforcement in local mode (PPW-001). |
+| `login-page.js` | Login, registration, recovery and password-change forms | Registration creates a pending painter account; no client account selection exists (PPW-013). |
+| `team.js` | Roster roles, team session and Owner/Head passcode gate | Passcode digest and unlock methods are shipped client-side; 14 passcode tests are present and passed (PPW-002). |
+| `team-page.js` | Public roster cards, role filters, profile links and work/rating summaries | Browser team self-test passed. Live roster currently shows one Head and no other crew members (PPW-011). |
+| `worklog.js` | Daily work entries, photos, measurement rows, day submission and storage | Browser worklog self-tests passed; data is localStorage-backed and not centrally synchronized (PPW-003). |
+| `measure.js` | Photo scale calibration, geometry and square-foot calculation | 18 measurement unit checks passed; live real-device calibration still requires field testing. |
+| `erp.js` | Project data, approval buckets, bill totals, invoice IDs and billed-date tracking | 87 ERP unit checks passed. Approval-only billing and duplicate invoice protections are covered; storage is local and there is no customer payment/advance ledger (PPW-003, PPW-012). |
+| `erp-page.js` | ERP dashboard, project editor, approval, billing and reports UI | Browser ERP/worklog-to-ERP tests passed; Owner/Head gate remains client-side (PPW-002, PPW-009). |
+| `photo-studio.js` | Photo recolouring, finish/texture controls and material estimates | 50 photo-studio unit checks passed; browser paint/photo checks passed. |
+| `color-studio.js` | Room scenes, surfaces, colours, lighting, area totals and quote parameters | Color Studio browser self-test passed; live demo and estimate rendered. |
+| `gallery.js` | Work-photo records, storage normalization and worklog-derived painter stats | 34 gallery unit checks passed; records remain browser-local. |
+| `gallery-page.js` | Public gallery filters, project selector and lightbox | Browser gallery self-test passed; live gallery is empty (PPW-011). |
+| `profile-page.js` | Painter profile, skills, projects, visibility and reviews display | Browser profile self-test passed; live default profile shows no ratings yet. |
+| `reviews.js` | Rating/review CRUD, moderation and eligibility checks | 17 review unit checks passed. Engine requires an active signed-in account; there is no client role in the auth system (PPW-013). |
+| `reviews-page.js` | Review widgets, summaries, forms, subject anchors and hash navigation | Browser review self-test passed; public page currently has no submitted ratings. |
+| `script.js` | Shared navigation, common UI, portfolio rendering, service-worker registration and page interactions | Portfolio injection and full-page browser sweeps passed; live marketing/portfolio claims still need owner authenticity verification (PPW-010). |
+| `smart-bot.js` | Rule-based FAQ/intent matching, bilingual prompts and links | Smart Bot Node test passed; this is a local rule-based assistant, not a server-connected conversational AI service. |
+
+**Coverage note:** The table records module responsibilities, key source findings and existing test coverage. A passing suite does not prove live third-party delivery, Supabase RLS, offline behavior on a disconnected physical device or exhaustive correctness of every possible input combination.
+
 ## 3. Confirmed findings
 
 ### PPW-001 — Production authentication is not configured
@@ -100,25 +126,25 @@ All 16 routes returned HTTP 200 in the live fetch. The status below describes wh
 **Severity:** P2 — privacy/compliance content gap  
 **Evidence:** `privacy.html` says personal information is not shared with third parties, while the contact form submits data to Formspree. The policy also omits clear detail about local browser account/worklog storage, retention, deletion and user choices.  
 **Impact:** Visitors may receive an incomplete or misleading explanation of how form data is processed.  
-**Fix proposed in PR #21:** The policy now discloses that the contact form sends the submitted name, phone, email and message to Formspree, and explains browser-local account/worklog storage and the access/correction/deletion contact path.  
-**Still required:** Owner must confirm the Formspree account and retention period and obtain jurisdiction-specific legal review before treating the policy as final.  
-**Verification:** Wording compared with the live form action and localStorage implementation; no legal opinion is provided.
+**Fix merged:** PR [#21](https://github.com/gahonsh-blip/painter-plus-website/pull/21), commit `28276e03ff4454ccd382df788e37886b577d04d3`. The policy now discloses that the contact form sends the submitted name, phone, email and message to Formspree, and explains browser-local account/worklog storage and the access/correction/deletion contact path.  
+**Live verification:** Deployment run [49074583670](https://github.com/gahonsh-blip/painter-plus-website/actions/runs/49074583670) succeeded; live `privacy.html` returned HTTP 200 and contained the updated disclosure.  
+**Still required:** Owner must confirm the Formspree account and retention period and obtain jurisdiction-specific legal review before treating the policy as final.
 
 ### PPW-007 — Existing deployment workflow does not run the test suite as a deployment gate
 
 **Severity:** P1 — release quality gap  
 **Evidence:** `.github/workflows/static.yml` checks out files, stages public assets and deploys Pages; it has no test job or `needs` dependency on tests.  
 **Impact:** A successful Pages deployment only proves that the deploy action completed; it does not prove that unit tests, browser self-tests or page sweeps passed.  
-**Remediation status:** A quality job has now been added to the PR branch. Pages deployment depends on that job; pull requests run QA without deploying. The job is pinned to Ubuntu 24.04 because the initial ubuntu-latest runner resolved to Ubuntu 26.04, which Playwright 1.57.0 did not support.  
-**Verification:** PR run [49073636255](https://github.com/gahonsh-blip/painter-plus-website/actions/runs/49073636255) passed on commit `b690812f16147ec99c3f4c6780dd637d35b8979a`. Repository branch protection should still be configured to require this check; that setting is not changed by this workflow file.
+**Remediation status:** Merged in PR [#20](https://github.com/gahonsh-blip/painter-plus-website/pull/20), commit `cbde9e6a17b151c02c60f3477e6c250fa1ddbbd2`. Pages deployment now depends on the quality job; pull requests run QA without deploying. The job is pinned to Ubuntu 24.04 because the initial ubuntu-latest runner resolved to Ubuntu 26.04, which Playwright 1.57.0 did not support.  
+**Verification:** PR runs [49073753768](https://github.com/gahonsh-blip/painter-plus-website/actions/runs/49073753768) and main deployment run [49073838588](https://github.com/gahonsh-blip/painter-plus-website/actions/runs/49073838588) passed. Repository branch protection should still be configured to require this check; the GitHub API did not grant permission to inspect or change that setting.
 
 ### PPW-008 — README incorrectly reports that existing PWA icons are missing
 
 **Severity:** P3 — documentation accuracy  
 **Evidence:** `manifest.json` references `./images/icon-192.png`, `./images/icon-512.png` and `./images/icon-maskable-512.png`; all three files exist in the repository tree. The README's PWA section still claimed that the first two files did not exist.  
 **Impact:** Operators may waste time attempting to add assets that are already present, and the setup guide contradicts the actual project state.  
-**Fix:** Replace the obsolete warning with the accurate list of existing icon assets.  
-**Verification:** Manifest references and repository tree compared; all three paths resolve.
+**Fix merged:** PR [#21](https://github.com/gahonsh-blip/painter-plus-website/pull/21), commit `28276e03ff4454ccd382df788e37886b577d04d3`, corrected the README to list the three existing icon assets.  
+**Verification:** Manifest references and repository tree compared; all three paths resolve. Main deployment run [49074583670](https://github.com/gahonsh-blip/painter-plus-website/actions/runs/49074583670) succeeded.
 
 ### PPW-009 — Staff routes are publicly served; noindex is not access control
 
