@@ -83,8 +83,8 @@ All 16 routes returned HTTP 200 in the live fetch. The status below describes wh
 **Severity:** P2 — stale-content/PWA reliability  
 **Evidence:** `sw.js` used the fixed cache name `painter-plus-v42` and its fetch handler returned cached responses before attempting the network. The Pages workflow copied `sw.js` unchanged on each deployment. A deploy that changed HTML/JS/CSS but not `sw.js` did not force existing installed clients to install a new worker/cache.  
 **Impact:** Existing PWA users could continue seeing old cached pages or scripts after a successful deployment, even though a fresh visitor received the new files. The recent privacy-page update was exposed to this risk.  
-**Fix in PR #23:** Bump the source cache marker to v43, stamp the deployed `_site/sw.js` with the exact main commit SHA on every Pages deployment, and extend static integrity tests to verify the source cache marker and every precache asset path. This makes the service-worker script change on each main deployment, triggering cache refresh and cleanup.  
-**Verification:** CI and live deployed `sw.js` verification are pending this PR's merge/deployment. A physical-device offline/upgrade test remains required.
+**Fix merged:** PR [#23](https://github.com/gahonsh-blip/painter-plus-website/pull/23), commit `e5684e81f327c6475b23ce17ba062a7821686c00`. The source cache marker is v43, the deploy workflow stamps the deployed `_site/sw.js` with the exact main commit SHA on every Pages deployment, and static integrity CI verifies the source marker, precache asset paths and deployment stamping.  
+**Verification:** Main run [49075085130](https://github.com/gahonsh-blip/painter-plus-website/actions/runs/49075085130) passed the full quality suite and Pages deployment. The live `sw.js` returned HTTP 200 and contained `painter-plus-e5684e81f327c6475b23ce17ba062a7821686c00`, confirming the deployment stamp. A physical-device offline/upgrade test remains required.
 
 ## 3. Confirmed findings
 
