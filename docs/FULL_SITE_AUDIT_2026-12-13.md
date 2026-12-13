@@ -120,7 +120,15 @@ Additional scope: `css/style.css`, `sw.js`, `manifest.json`, `_headers`, `robots
 **Required action:** Confirm the actual roster and publish approved profiles/work photos with consent. If the site is intentionally in demo mode, label the sections accordingly rather than implying populated production evidence.  
 **Verification:** Live page content fetched; no roster or gallery records were visible in the production browser context.
 
-## 4. Live production and static integrity checks
+### PPW-012 — ERP generates invoices but has no customer payment/advance ledger
+
+**Severity:** P2 — financial workflow gap  
+**Evidence:** Live `terms.html` specifies 50% advance and 50% on completion. In `js/erp.js`, `addBill()` stores invoice number, date, note, total amount, area, paint/labour amounts and covered work dates; there is no payment/receipt collection, amount-paid, payment-method, payment-date or outstanding-balance field. The ERP page exposes bill generation/recording but no payment-entry workflow.  
+**Impact:** The system can record that work was invoiced, but cannot reliably reconcile the promised advance, partial receipts, final settlement or remaining customer balance. An invoice being recorded is not proof it was paid.  
+**Required action:** Confirm whether payment tracking is in scope. If yes, add a separate payment ledger with partial receipts, dates, methods/reference, receipt numbers, outstanding balance and audit history; do not conflate invoice total with paid amount. If payment tracking is intentionally out of scope, revise the Terms/ERP description so the boundary is clear.  
+**Verification:** Compared live Terms content with ERP data shape and UI source; no payment-ledger fields or payment-entry workflow found.
+
+## 5. Live production and static integrity checks
 
 - Firecrawl fetched all 16 repository HTML routes; all 16 completed with HTTP 200 and no scrape failures.
 - The public-site map discovered 11 indexable routes. Staff/application routes are marked `noindex, nofollow`; they are still directly requestable.
@@ -128,7 +136,7 @@ Additional scope: `css/style.css`, `sw.js`, `manifest.json`, `_headers`, `robots
 - The homepage rendered its expected headline, service sections, portfolio links, reviews panel and assistant shell. This is a content fetch, not a manual visual inspection on multiple physical devices.
 - External Formspree delivery, actual response security headers, offline behavior on a disconnected device and live Supabase/RLS behavior remain unverified.
 
-## 5. Existing test coverage discovered
+## 6. Existing test coverage discovered
 
 Node test files:
 
@@ -155,7 +163,7 @@ The combined headless runner includes Node suites plus browser checks for worklo
 
 **Executed on the PR merge tree:** run [49073636255](https://github.com/gahonsh-blip/painter-plus-website/actions/runs/49073636255) completed successfully. Nine Node suites reported 294 assertions passed and 0 failed; the Smart Bot Node suite also exited successfully. All 18 browser self-test/sweep stages completed, ending with `ALL BROWSER CHECKS PASSED`. This is a CI run on the PR tree, not a production/live-service verification.
 
-## 6. Items requiring runtime/code-path verification
+## 7. Items requiring runtime/code-path verification
 
 The following areas remain open and must not be reported as clean until executed and inspected:
 
@@ -168,7 +176,7 @@ The following areas remain open and must not be reported as clean until executed
 7. Production integrations: Formspree delivery and actual HTTP security headers.
 8. Current-main test execution and production smoke tests after any merge.
 
-## 7. Release/merge policy
+## 8. Release/merge policy
 
 - Reproduce each defect and record a minimal regression test.
 - Record exact file/function, root cause, severity and impact.
@@ -179,6 +187,6 @@ The following areas remain open and must not be reported as clean until executed
 - Verify the deployed Pages build and critical flows after merge.
 - Do not claim a third-party integration, Supabase RLS, real email delivery or production security is verified without access to the relevant live service and a successful test.
 
-## 8. Phase 1 conclusion
+## 9. Phase 1 conclusion
 
 The source, live-content and documentation findings above are recorded with their evidence and verification limits. The PR quality gate and full repository test suite have passed, and all 16 live HTML routes returned HTTP 200. However, the site is **not yet Production Verified** as a secure, centralized, multi-user painter ERP. The audit remains open for deeper per-function review, production configuration, external integration checks, remediation of P1/P2 findings, merge and live production smoke testing.
