@@ -78,22 +78,6 @@ All 16 routes returned HTTP 200 in the live fetch. The status below describes wh
 
 **Coverage note:** The table records module responsibilities, key source findings and existing test coverage. A passing suite does not prove live third-party delivery, Supabase RLS, offline behavior on a disconnected physical device or exhaustive correctness of every possible input combination.
 
-### PPW-014 — Service-worker cache version was not changing with deployed assets
-
-**Severity:** P2 — stale-content/PWA reliability  
-**Evidence:** `sw.js` used the fixed cache name `painter-plus-v42` and its fetch handler returned cached responses before attempting the network. The Pages workflow copied `sw.js` unchanged on each deployment. A deploy that changed HTML/JS/CSS but not `sw.js` did not force existing installed clients to install a new worker/cache.  
-**Impact:** Existing PWA users could continue seeing old cached pages or scripts after a successful deployment, even though a fresh visitor received the new files. The recent privacy-page update was exposed to this risk.  
-**Fix merged:** PR [#23](https://github.com/gahonsh-blip/painter-plus-website/pull/23), commit `e5684e81f327c6475b23ce17ba062a7821686c00`. The source cache marker is v43, the deploy workflow stamps the deployed `_site/sw.js` with the exact main commit SHA on every Pages deployment, and static integrity CI verifies the source marker, precache asset paths and deployment stamping.  
-**Verification:** Main run [49075085130](https://github.com/gahonsh-blip/painter-plus-website/actions/runs/49075085130) passed the full quality suite and Pages deployment. The live `sw.js` returned HTTP 200 and contained `painter-plus-e5684e81f327c6475b23ce17ba062a7821686c00`, confirming the deployment stamp. A physical-device offline/upgrade test remains required.
-
-### PPW-015 — GitHub Actions still used deprecated Node 20 action runtimes
-
-**Severity:** P3 — CI maintenance/reliability  
-**Evidence:** The successful main CI run emitted GitHub runner deprecation warnings for `actions/checkout@v4`, `actions/setup-node@v4` and `actions/setup-python@v5`, which target Node 20 and are being forced to run on Node 24.  
-**Impact:** The workflow currently passes, but it relies on a compatibility bridge that may be removed in a future runner update.  
-**Fix in PR #24:** Upgrade to `actions/checkout@v5`, `actions/setup-node@v5` and `actions/setup-python@v6`, which use the supported Node 24 runtime.  
-**Verification:** CI rerun is pending this PR.
-
 ## 3. Confirmed findings
 
 ### PPW-001 — Production authentication is not configured
@@ -202,6 +186,23 @@ All 16 routes returned HTTP 200 in the live fetch. The status below describes wh
 **Required action:** Decide whether customers should be able to register and review. If yes, add a least-privilege `client` account type and explicit customer registration/approval rules, with tests proving clients can submit reviews but cannot access crew/admin/worklog/ERP functions. If not, change public copy and module comments so they do not promise client reviews.  
 **Verification:** Compared live homepage copy, `auth.js` role whitelist, `login.html` registration form and reviews engine. No client role or client registration path found.
 
+### PPW-014 — Service-worker cache version was not changing with deployed assets
+
+**Severity:** P2 — stale-content/PWA reliability  
+**Evidence:** `sw.js` used the fixed cache name `painter-plus-v42` and its fetch handler returned cached responses before attempting the network. The Pages workflow copied `sw.js` unchanged on each deployment. A deploy that changed HTML/JS/CSS but not `sw.js` did not force existing installed clients to install a new worker/cache.  
+**Impact:** Existing PWA users could continue seeing old cached pages or scripts after a successful deployment, even though a fresh visitor received the new files. The recent privacy-page update was exposed to this risk.  
+**Fix merged:** PR [#23](https://github.com/gahonsh-blip/painter-plus-website/pull/23), commit `e5684e81f327c6475b23ce17ba062a7821686c00`. The source cache marker is v43, the deploy workflow stamps the deployed `_site/sw.js` with the exact main commit SHA on every Pages deployment, and static integrity CI verifies the source marker, precache asset paths and deployment stamping.  
+**Verification:** Main run [49075085130](https://github.com/gahonsh-blip/painter-plus-website/actions/runs/49075085130) passed the full quality suite and Pages deployment. The live `sw.js` returned HTTP 200 and contained the deployed commit SHA. After the later PR #24 deployment, run [49075491196](https://github.com/gahonsh-blip/painter-plus-website/actions/runs/49075491196) also passed and the live cache name was `painter-plus-b2be59284bb21bfd5c3df91c4887dae48d6630b4`. A physical-device offline/upgrade test remains required.
+
+### PPW-015 — GitHub Actions still used deprecated Node 20 action runtimes
+
+**Severity:** P3 — CI maintenance/reliability  
+**Evidence:** The successful main CI run emitted GitHub runner deprecation warnings for `actions/checkout@v4`, `actions/setup-node@v4` and `actions/setup-python@v5`, which target Node 20 and are being forced to run on Node 24.  
+**Impact:** The workflow currently passes, but it relies on a compatibility bridge that may be removed in a future runner update.  
+**Fix merged:** PR [#24](https://github.com/gahonsh-blip/painter-plus-website/pull/24) upgraded to `actions/checkout@v5`, `actions/setup-node@v5` and `actions/setup-python@v6`, which use the supported Node 24 runtime.  
+**Verification:** PR run [49075394446](https://github.com/gahonsh-blip/painter-plus-website/actions/runs/49075394446) passed; its logs no longer contain the Node 20 deprecation warning. A separate `punycode` dependency deprecation warning remains in runner cleanup and has not been traced to application code.
+
+
 ## 4. Live production and static integrity checks
 
 - Firecrawl fetched all 16 repository HTML routes; all 16 completed with HTTP 200 and no scrape failures.
@@ -261,6 +262,30 @@ The following areas remain open and must not be reported as clean until executed
 - Verify the deployed Pages build and critical flows after merge.
 - Do not claim a third-party integration, Supabase RLS, real email delivery or production security is verified without access to the relevant live service and a successful test.
 
-## 8. Phase 1 conclusion
+## 9. Consolidated current status
+
+**Current Main commit:** `b2be59284bb21bfd5c3df91c4887dae48d6630b4`  
+**Latest Main quality + deployment:** [run 49075491196](https://github.com/gahonsh-blip/painter-plus-website/actions/runs/49075491196) — success.  
+**Audit register:** 15 tracked findings (PPW-001 through PPW-015).
+
+- **4 code/configuration fixes merged and deployment-verified:** PPW-007 (QA gate before Pages deploy), PPW-008 (stale PWA icon note), PPW-014 (per-deploy service-worker cache stamp), PPW-015 (Node 24-compatible GitHub Actions).
+- **1 finding partially remediated:** PPW-006 (Formspree and local storage disclosure added; owner retention confirmation and legal review remain).
+- **10 findings remain open or require owner decisions:** PPW-001 through PPW-005, and PPW-009 through PPW-013.
+
+**Verified evidence:** The latest Main CI run passed the static integrity check and complete Node/Chromium suite. Nine Node suites reported 294 assertions passed with zero failures; the Smart Bot suite also passed. All 18 browser self-test/sweep stages ended with `ALL BROWSER CHECKS PASSED`. The 16 live HTML routes were fetched successfully with HTTP 200. The latest live `sw.js` returned HTTP 200 and its cache name contained the current Main commit SHA.
+
+### Remaining production blockers / owner decisions
+
+1. **Dedicated backend:** The connected Supabase account exposes only the `freelancing` project. Do not reuse that database for Painter Plus. A separate Painter Plus project, server-side authentication and RLS policies are required before this can be a secure multi-user ERP.
+2. **Authorization/data integrity:** Current team passcode and local roles are browser-side; worklog/ERP data is localStorage-backed. A backend migration and negative RLS/role-escalation tests remain necessary.
+3. **Financial workflow:** Decide whether to add customer advance/partial-payment receipts and outstanding balances to ERP (PPW-012).
+4. **Customer reviews:** Decide whether to add a least-privilege client account role or remove the promise that clients can submit reviews (PPW-013).
+5. **Business content:** Owner must verify portfolio project claims, testimonials, actual crew roster and approve real project photos (PPW-010, PPW-011).
+6. **External/hosting verification:** Confirm Formspree ownership and delivery, set a real data-retention period, and provide an effective response-header strategy for the chosen host (PPW-004, PPW-005, PPW-006).
+7. **Device/release controls:** Test PWA offline install/upgrade on a physical Android device. Configure GitHub branch protection to require the QA check; the connected GitHub app lacks administration access to change that setting.
+
+**Release decision:** The static website and repository regression suite are passing and the recent fixes are deployed. The site is still **not Production Verified as a secure, centralized, multi-user painter ERP** until the P1 backend/authorization gaps and owner decisions above are resolved. Do not market local browser storage or the client-side passcode as production security.
+
+## 10. Phase 1 conclusion
 
 The source, live-content and documentation findings above are recorded with their evidence and verification limits. The PR quality gate and full repository test suite have passed, and all 16 live HTML routes returned HTTP 200. However, the site is **not yet Production Verified** as a secure, centralized, multi-user painter ERP. The audit remains open for deeper per-function review, production configuration, external integration checks, remediation of P1/P2 findings, merge and live production smoke testing.
