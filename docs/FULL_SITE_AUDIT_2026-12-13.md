@@ -288,7 +288,8 @@ The following areas remain open and must not be reported as clean until executed
 1. **Dedicated backend:** The connected Supabase account exposes only the `freelancing` project. Do not reuse that database for Painter Plus. A separate Painter Plus project, server-side authentication and RLS policies are required before this can be a secure multi-user ERP.
 2. **Authorization/data integrity:** Current team passcode and local roles are browser-side; worklog/ERP data is localStorage-backed. A backend migration and negative RLS/role-escalation tests remain necessary.
 3. **Financial workflow:** Decide whether to add customer advance/partial-payment receipts and outstanding balances to ERP (PPW-012).
-4. **Customer reviews:** Decide whether to add a least-privilege client account role or remove the promise that clients can submit reviews (PPW-013).\n5. **Role model:** Resolve the separate roster/account role catalogs and define Supervisor/Painter/Helper capabilities (PPW-016).
+4. **Customer reviews:** Decide whether to add a least-privilege client account role or remove the promise that clients can submit reviews (PPW-013).
+5. **Role model:** Resolve the separate roster/account role catalogs and define Supervisor/Painter/Helper capabilities (PPW-016).
 6. **Business content:** Owner must verify portfolio project claims, testimonials, actual crew roster and approve real project photos (PPW-010, PPW-011).
 7. **External/hosting verification:** Confirm Formspree ownership and delivery, set a real data-retention period, and provide an effective response-header strategy for the chosen host (PPW-004, PPW-005, PPW-006).
 8. **Device/release controls:** Test PWA offline install/upgrade on a physical Android device. Configure GitHub branch protection to require the QA check; the connected GitHub app lacks administration access to change that setting.
