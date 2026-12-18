@@ -16,13 +16,13 @@
 
 ## 2. Two different role systems currently exist
 
-This is important: the site has a *team/job role* and a separate *login/account role*. They are not the same list and there is no explicit, verified mapping between them.
+This is important: the site has a *team/job role* and a separate *login/account role*. They are not the same list. A partial mapping exists in the profile role-save path for linked accounts, but it is not applied by the Team & Roles path and is not a universal or server-enforced mapping.
 
 ### A. Team & Roles — roster/job roles
 
 | Role option | Description in source | What current code supports | What is not yet proven/implemented |
 |---|---|---|---|
-| Owner | Founder-owner; full control; can change roles | Listed as a manager role in the roster; can be selected in Team & Roles | No explicit mapping to the separate Admin account role; server-side owner permissions do not exist |
+| Owner | Founder-owner; full control; can change roles | Listed as a manager role in the roster; can be selected in Team & Roles | The profile role-save path maps Owner to Admin for linked accounts, but Team & Roles does not apply this mapping; server-side owner permissions do not exist |
 | Head | Runs crew day to day; may change roles | Listed as a manager/lead role; the roster preserves at least one Owner/Head | No backend-enforced authority; team data is local to the browser |
 | Supervisor | Supervises site work, checks quality, signs off finished jobs | Role option and descriptive label exist | No verified dedicated supervisor workflow, site assignment permission, quality checklist/sign-off record or server-side approval permission |
 | Painter | Applies paint, putty and finishes on site | Role option exists; new roster member defaults to Painter; profile supports skills, experience, projects, tools and availability | No verified central job assignment, attendance submission, wage visibility, task acceptance or approval permissions tied securely to this role |
@@ -74,7 +74,7 @@ The source creates these dropdown options from the two role arrays. This is sour
 ### Not yet verified or not production-ready
 
 - [ ] Add and verify real Painter records in the live roster (name, photo, skill, experience, service area and availability).
-- [ ] Decide and document the mapping between roster Owner and account Admin.
+- [ ] Make the partial profile-save mapping consistent across all role-edit paths, or explicitly document the intended exception; the current profile role-save path maps Owner→Admin and Supervisor/Helper→Painter for linked accounts, while Team & Roles does not apply that mapping. This is not server-side authorization.
 - [ ] Decide whether Supervisor needs a login account role of its own, or remains a job designation under a restricted account.
 - [ ] Define the exact Supervisor permissions: assigned sites only, attendance review, work quality checklist, photo evidence, completion sign-off and rejection/rework.
 - [ ] Define Painter permissions: own attendance/worklog, assigned projects, own measurements/photos, own wage/earnings visibility and submit-for-approval only.
