@@ -78,6 +78,15 @@ All 16 routes returned HTTP 200 in the live fetch. The status below describes wh
 
 **Coverage note:** The table records module responsibilities, key source findings and existing test coverage. A passing suite does not prove live third-party delivery, Supabase RLS, offline behavior on a disconnected physical device or exhaustive correctness of every possible input combination.
 
+### PPW-016 — Team job roles and login account roles are separate, inconsistent catalogs
+
+**Severity:** P1 — role/permission design and production access-control gap  
+**Evidence:** `js/team.js` defines roster roles `owner`, `head`, `supervisor`, `painter`, `helper`; `js/auth.js` defines account roles `admin`, `head`, `painter`. `admin.html` exposes separate Team & Roles and Accounts & Access tabs. New team members and new login registrations both default to Painter. The profile role-save path partially maps Owner→Admin and Supervisor/Helper→Painter for linked accounts, but the Team & Roles path does not apply that mapping; it is not universal or server-enforced. The live roster audit showed one Head and zero actual Painter/Supervisor/Helper/Owner records.  
+**Impact:** A person can have a job title in the roster and a different security role in the account system. The UI descriptions for Supervisor/Helper do not establish working permissions. This can lead to incorrect expectations about who can approve attendance, sign off quality, see wages, edit rates or manage projects.  
+**Current capability:** Team dropdown options are Owner, Head, Supervisor, Painter and Helper. Account dropdown options are Admin, Head and Painter. Painter is present in both; registration creates a pending Painter account. Admin/Head/Painter account permissions are implemented in the local auth engine, while job-role capabilities for Supervisor/Painter/Helper are not yet granularly enforced.  
+**Required action:** Approve one unified role/capability matrix; map each login to exactly one team member; define Owner/Admin, Head, Supervisor, Painter and Helper capabilities; then enforce all sensitive actions through a dedicated backend and RLS. Populate and verify real Painter records.  
+**Verification:** Source inspection of `js/auth.js`, `js/team.js`, `js/accounts-page.js`, `js/login-page.js`, `login.html` and `admin.html`. Role dropdowns are confirmed in source; physical-device interaction and production backend enforcement remain unverified. See [ROLE_AND_CAPABILITY_CHECKLIST.md](./ROLE_AND_CAPABILITY_CHECKLIST.md).
+
 ## 3. Confirmed findings
 
 ### PPW-001 — Production authentication is not configured
@@ -266,11 +275,11 @@ The following areas remain open and must not be reported as clean until executed
 
 **Current Main commit:** `b2be59284bb21bfd5c3df91c4887dae48d6630b4`  
 **Latest Main quality + deployment:** [run 49075491196](https://github.com/gahonsh-blip/painter-plus-website/actions/runs/49075491196) — success.  
-**Audit register:** 15 tracked findings (PPW-001 through PPW-015).
+**Audit register:** 16 tracked findings (PPW-001 through PPW-016).
 
 - **4 code/configuration fixes merged and deployment-verified:** PPW-007 (QA gate before Pages deploy), PPW-008 (stale PWA icon note), PPW-014 (per-deploy service-worker cache stamp), PPW-015 (Node 24-compatible GitHub Actions).
 - **1 finding partially remediated:** PPW-006 (Formspree and local storage disclosure added; owner retention confirmation and legal review remain).
-- **10 findings remain open or require owner decisions:** PPW-001 through PPW-005, and PPW-009 through PPW-013.
+- **11 findings remain open or require owner decisions:** PPW-001 through PPW-005, PPW-009 through PPW-013 and PPW-016.
 
 **Verified evidence:** The latest Main CI run passed the static integrity check and complete Node/Chromium suite. Nine Node suites reported 294 assertions passed with zero failures; the Smart Bot suite also passed. All 18 browser self-test/sweep stages ended with `ALL BROWSER CHECKS PASSED`. The 16 live HTML routes were fetched successfully with HTTP 200. The latest live `sw.js` returned HTTP 200 and its cache name contained the current Main commit SHA.
 
@@ -280,9 +289,10 @@ The following areas remain open and must not be reported as clean until executed
 2. **Authorization/data integrity:** Current team passcode and local roles are browser-side; worklog/ERP data is localStorage-backed. A backend migration and negative RLS/role-escalation tests remain necessary.
 3. **Financial workflow:** Decide whether to add customer advance/partial-payment receipts and outstanding balances to ERP (PPW-012).
 4. **Customer reviews:** Decide whether to add a least-privilege client account role or remove the promise that clients can submit reviews (PPW-013).
-5. **Business content:** Owner must verify portfolio project claims, testimonials, actual crew roster and approve real project photos (PPW-010, PPW-011).
-6. **External/hosting verification:** Confirm Formspree ownership and delivery, set a real data-retention period, and provide an effective response-header strategy for the chosen host (PPW-004, PPW-005, PPW-006).
-7. **Device/release controls:** Test PWA offline install/upgrade on a physical Android device. Configure GitHub branch protection to require the QA check; the connected GitHub app lacks administration access to change that setting.
+5. **Role model:** Resolve the separate roster/account role catalogs and define Supervisor/Painter/Helper capabilities (PPW-016).
+6. **Business content:** Owner must verify portfolio project claims, testimonials, actual crew roster and approve real project photos (PPW-010, PPW-011).
+7. **External/hosting verification:** Confirm Formspree ownership and delivery, set a real data-retention period, and provide an effective response-header strategy for the chosen host (PPW-004, PPW-005, PPW-006).
+8. **Device/release controls:** Test PWA offline install/upgrade on a physical Android device. Configure GitHub branch protection to require the QA check; the connected GitHub app lacks administration access to change that setting.
 
 **Release decision:** The static website and repository regression suite are passing and the recent fixes are deployed. The site is still **not Production Verified as a secure, centralized, multi-user painter ERP** until the P1 backend/authorization gaps and owner decisions above are resolved. Do not market local browser storage or the client-side passcode as production security.
 
