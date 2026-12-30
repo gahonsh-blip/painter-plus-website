@@ -730,3 +730,34 @@ document.addEventListener('DOMContentLoaded', () => {
 
 });
 
+
+/* Home hero project gallery: accessible manual controls + auto-advance */
+(() => {
+  const root = document.getElementById('heroGallerySlides');
+  const controls = document.getElementById('heroGalleryControls');
+  if (!root || !controls) return;
+  const slides = [...root.querySelectorAll('.hero-gallery__slide')];
+  const dots = [...controls.querySelectorAll('button')];
+  const prev = document.getElementById('heroGalleryPrev');
+  const next = document.getElementById('heroGalleryNext');
+  let current = 0;
+  let timer;
+  const show = (index) => {
+    current = (index + slides.length) % slides.length;
+    slides.forEach((slide, i) => slide.classList.toggle('is-active', i === current));
+    dots.forEach((dot, i) => {
+      const active = i === current;
+      dot.classList.toggle('is-active', active);
+      if (active) dot.setAttribute('aria-current', 'true');
+      else dot.removeAttribute('aria-current');
+    });
+  };
+  const restart = () => { window.clearInterval(timer); timer = window.setInterval(() => show(current + 1), 4800); };
+  prev?.addEventListener('click', () => { show(current - 1); restart(); });
+  next?.addEventListener('click', () => { show(current + 1); restart(); });
+  dots.forEach((dot, i) => dot.addEventListener('click', () => { show(i); restart(); }));
+  root.addEventListener('mouseenter', () => window.clearInterval(timer));
+  root.addEventListener('mouseleave', restart);
+  document.addEventListener('visibilitychange', () => document.hidden ? window.clearInterval(timer) : restart());
+  show(0); restart();
+})();
