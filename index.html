@@ -75,100 +75,40 @@
             <a href="./contact.html" class="btn-primary">Get Free Quote →</a>
           </div>
 
-          <!-- Cartoon painter scene: a painter walks in, paints a house,
-               steps out, the house becomes freshly painted, he shakes
-               the owner's hand, takes payment and leaves. Real, timed. -->
-          <div class="painter-scene" aria-label="Painter at work animation" role="img">
-            <div class="ps-stage" id="psStage">
-              <!-- Sky + ground -->
-              <div class="ps-sky"></div>
-              <div class="ps-ground"></div>
-              <div class="ps-cloud ps-cloud--1"></div>
-              <div class="ps-cloud ps-cloud--2"></div>
-
-              <!-- The house (gets painted progressively) -->
-              <div class="ps-house">
-                <div class="ps-roof"></div>
-                <div class="ps-wall" id="psWall"></div>
-                <div class="ps-door"></div>
-                <div class="ps-window ps-window--l"></div>
-                <div class="ps-window ps-window--r"></div>
-                <!-- paint strokes that appear as painter paints -->
-                <div class="ps-stroke ps-stroke--1"></div>
-                <div class="ps-stroke ps-stroke--2"></div>
-                <div class="ps-stroke ps-stroke--3"></div>
-              </div>
-
-              <!-- Cartoon painter (SVG) -->
-              <div class="ps-painter" id="psPainter" aria-hidden="true">
-                <svg viewBox="0 0 80 140" width="80" height="140" xmlns="http://www.w3.org/2000/svg">
-                  <!-- legs -->
-                  <rect x="30" y="84" width="9" height="36" rx="3" fill="#2f4858"/>
-                  <rect x="42" y="84" width="9" height="36" rx="3" fill="#34495e"/>
-                  <!-- shoes -->
-                  <ellipse cx="34" cy="123" rx="9" ry="5" fill="#1a1a1a"/>
-                  <ellipse cx="46" cy="123" rx="9" ry="5" fill="#1a1a1a"/>
-                  <!-- overalls body -->
-                  <path d="M24 52 q0-6 16-6 t16 6 l0 34 q-16 8 -32 0 z" fill="#3b6ea5"/>
-                  <rect x="28" y="58" width="24" height="4" fill="#2c5278"/>
-                  <!-- arms -->
-                  <rect class="ps-arm" id="psArm" x="14" y="56" width="8" height="30" rx="4" fill="#e8b88f"/>
-                  <rect x="58" y="56" width="8" height="28" rx="4" fill="#e8b88f"/>
-                  <!-- head -->
-                  <circle cx="40" cy="36" r="15" fill="#e8b88f"/>
-                  <!-- cap -->
-                  <path d="M24 34 q16-20 32 0 z" fill="#c0392b"/>
-                  <rect x="24" y="33" width="32" height="5" rx="2" fill="#c0392b"/>
-                  <!-- eyes + smile -->
-                  <circle cx="35" cy="38" r="1.6" fill="#1a1a1a"/>
-                  <circle cx="45" cy="38" r="1.6" fill="#1a1a1a"/>
-                  <path d="M35 44 q5 4 10 0" stroke="#1a1a1a" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-                  <!-- brush in hand -->
-                  <g id="psBrush">
-                    <rect x="10" y="46" width="3" height="30" rx="1.5" fill="#8d5524" transform="rotate(15 11.5 61)"/>
-                    <rect x="7" y="42" width="9" height="7" rx="1.5" fill="#d4af37" transform="rotate(15 11.5 45.5)"/>
-                    <rect x="7" y="40" width="9" height="3" rx="1" fill="#3b6ea5" transform="rotate(15 11.5 41.5)"/>
-                  </g>
-                  <!-- paint can -->
-                  <g id="psCan">
-                    <rect x="60" y="74" width="12" height="12" rx="1.5" fill="#777"/>
-                    <rect x="59" y="72" width="14" height="3" rx="1" fill="#999"/>
-                    <rect x="62" y="78" width="8" height="5" fill="#3b6ea5"/>
-                  </g>
-                </svg>
-              </div>
-
-              <!-- Owner (home owner who comes to shake hands) -->
-              <div class="ps-owner" id="psOwner" aria-hidden="true">
-                <svg viewBox="0 0 70 130" width="70" height="130" xmlns="http://www.w3.org/2000/svg">
-                  <rect x="26" y="78" width="8" height="34" rx="3" fill="#34495e"/>
-                  <rect x="37" y="78" width="8" height="34" rx="3" fill="#2f4858"/>
-                  <ellipse cx="30" cy="115" rx="8" ry="4" fill="#1a1a1a"/>
-                  <ellipse cx="41" cy="115" rx="8" ry="4" fill="#1a1a1a"/>
-                  <path d="M20 48 q0-6 15-6 t15 6 l0 30 q-15 7 -30 0 z" fill="#27ae60"/>
-                  <rect x="24" y="52" width="22" height="3" fill="#1e8449"/>
-                  <rect x="16" y="52" width="7" height="26" rx="3.5" fill="#e8b88f"/>
-                  <rect x="48" y="52" width="7" height="26" rx="3.5" fill="#e8b88f"/>
-                  <circle cx="35" cy="32" r="13" fill="#e8b88f"/>
-                  <path d="M22 30 q13-16 26 0 z" fill="#5a3a1a"/>
-                  <circle cx="30" cy="33" r="1.5" fill="#1a1a1a"/>
-                  <circle cx="40" cy="33" r="1.5" fill="#1a1a1a"/>
-                  <path d="M30 39 q5 3 10 0" stroke="#1a1a1a" stroke-width="1.3" fill="none" stroke-linecap="round"/>
-                </svg>
-              </div>
-
-              <!-- Money that gets handed over -->
-              <div class="ps-money" id="psMoney" aria-hidden="true">
-                <svg viewBox="0 0 40 24" width="40" height="24" xmlns="http://www.w3.org/2000/svg">
-                  <rect x="1" y="1" width="38" height="22" rx="3" fill="#2ecc71" stroke="#1e8449" stroke-width="1.2"/>
-                  <circle cx="20" cy="12" r="6" fill="none" stroke="#1e8449" stroke-width="1.4"/>
-                  <text x="20" y="16" text-anchor="middle" font-size="9" font-weight="bold" fill="#1e8449">₹</text>
-                </svg>
-              </div>
+          <div class="hero-gallery" aria-label="Painter Plus interior painting and finishing project gallery">
+            <div class="hero-gallery__slides" id="heroGallerySlides">
+              <figure class="hero-gallery__slide is-active">
+                <img src="./images/interior-ceiling-detail.jpg" alt="Decorative gold ceiling moulding with smooth premium interior ceiling finish" width="1536" height="1024" fetchpriority="high">
+                <figcaption>Premium Ceiling &amp; Decorative Finishing</figcaption>
+              </figure>
+              <figure class="hero-gallery__slide">
+                <img src="./images/interior-wall-finish.jpg" alt="Professional pastel wall painting with blue accent band and clean interior finish" width="1536" height="1024" loading="lazy">
+                <figcaption>Interior Wall Painting &amp; Colour Accents</figcaption>
+              </figure>
+              <figure class="hero-gallery__slide">
+                <img src="./images/interior-room-detail.jpg" alt="Neat interior wall and ceiling finishing with recessed lighting" width="1536" height="1024" loading="lazy">
+                <figcaption>Modern Room Painting &amp; Finishing</figcaption>
+              </figure>
+              <figure class="hero-gallery__slide">
+                <img src="./images/interior-hallway.jpg" alt="Bright finished hallway with polished floor and professionally painted walls" width="1536" height="1024" loading="lazy">
+                <figcaption>Complete Home Interior Finish</figcaption>
+              </figure>
+              <figure class="hero-gallery__slide">
+                <img src="./images/interior-staircase.jpg" alt="Interior staircase with clean wall painting and detailed finishing" width="1536" height="1024" loading="lazy">
+                <figcaption>Staircase &amp; Detail Work</figcaption>
+              </figure>
             </div>
-            <p class="ps-caption" id="psCaption">Watch our painter transform a home…</p>
-            <button class="ps-replay" id="psReplay" type="button">↺ Replay</button>
-          </div>
+            <button class="hero-gallery__arrow hero-gallery__arrow--prev" type="button" aria-label="Previous project photo" id="heroGalleryPrev">‹</button>
+            <button class="hero-gallery__arrow hero-gallery__arrow--next" type="button" aria-label="Next project photo" id="heroGalleryNext">›</button>
+            <div class="hero-gallery__controls" id="heroGalleryControls" aria-label="Choose project photo">
+              <button type="button" class="is-active" aria-label="Show photo 1" aria-current="true"></button>
+              <button type="button" aria-label="Show photo 2"></button>
+              <button type="button" aria-label="Show photo 3"></button>
+              <button type="button" aria-label="Show photo 4"></button>
+              <button type="button" aria-label="Show photo 5"></button>
+            </div>
+            <span class="hero-gallery__eyebrow">REAL PROJECT • PREMIUM FINISH</span>
+          </div>          </div>
         </div>
       </section>
 
