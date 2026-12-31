@@ -136,13 +136,35 @@
     check(!!window.PPPhotoColourLab, 'photo colour engine initializes');
     check(document.querySelectorAll('#pp-shade-grid .pp-shade').length >= 12, 'curated colour shades render');
     check(!!$('pp-tolerance') && !!$('pp-brush') && !!$('pp-undo'), 'smart selection, brush and undo controls are available');
+    check(!!document.querySelector('.pp-upload-help'), 'Windows cloud-file-provider recovery guidance is visible');
+    check(!!$('pp-photo-stage'), 'photo stage supports drag-and-drop import');
     check(document.querySelector('.pp-local-badge') && document.querySelector('.pp-realism-note'), 'photo privacy and physical-sample guidance are visible');
     const familyGreen = document.querySelector('[data-family="green"]');
     if (familyGreen) { familyGreen.click(); check(Array.from(document.querySelectorAll('#pp-shade-grid .pp-shade')).every(b => b.dataset.name), 'colour-family filtering renders shade cards'); }
     const customShade = $('pp-custom-colour');
     if (customShade) { customShade.value = '#123456'; customShade.dispatchEvent(new Event('input', { bubbles: true })); check($('pp-selected-hex').textContent === '#123456', 'custom shade updates the selected colour'); }
 
-    // ---- 7. The stage is still painted ----
+
+    // ---- 9. A real browser-generated image imports through the file input ----
+    try {
+      const probe = document.createElement('canvas');
+      probe.width = 8; probe.height = 8;
+      probe.getContext('2d').fillRect(0, 0, 8, 8);
+      const blob = await new Promise(resolve => probe.toBlob(resolve, 'image/png'));
+      if (blob) {
+        const file = new File([blob], 'color-studio-selftest.png', { type: 'image/png' });
+        const input = $('pp-room-upload');
+        Object.defineProperty(input, 'files', { configurable: true, value: [file] });
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        for (let i = 0; i < 30 && !(window.PPPhotoColourLab && window.PPPhotoColourLab.getState().loaded); i++) await sleep(50);
+        check(window.PPPhotoColourLab.getState().loaded, 'browser-generated PNG imports and initializes the photo editor');
+      } else {
+        check(false, 'browser could not create the PNG import test fixture');
+      }
+    } catch (e) {
+      check(false, 'photo import regression test threw: ' + e.message);
+    }
+\n    // ---- 7. The stage is still painted ----
     const painted = Array.from(document.querySelectorAll('.scene.active .paint-surface'))
       .filter((el) => /^rgb/.test(getComputedStyle(el).backgroundColor || ''));
     check(painted.length > 0, 'the active scene still paints its surfaces');

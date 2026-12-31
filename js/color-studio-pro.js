@@ -97,13 +97,59 @@
     const dx=b.x-a.x,dy=b.y-a.y,steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)/(Number(brushSize.value)*0.35)));
     for(let s=0;s<=steps;s++){const t=s/steps;brush(Math.round(a.x+dx*t),Math.round(a.y+dy*t),erase);}
   }
-  function loadFile(file) {
-    if(!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) {status.textContent='Please choose a JPG, PNG or WebP photo.';return;}
-    if(file.size>15*1024*1024){status.textContent='Photo is over 15 MB. Choose a smaller image.';return;}
-    const url=URL.createObjectURL(file), img=new Image();
-    img.onload=()=>{const scale=Math.min(1,maxSide/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.round(img.naturalWidth*scale),h=Math.round(img.naturalHeight*scale);
-      canvas.width=w;canvas.height=h;ctx.drawImage(img,0,0,w,h);original=ctx.getImageData(0,0,w,h);image=img;mask=new Uint8ClampedArray(w*h);history=[];empty.hidden=true;canvas.style.display='block';hint.hidden=false;status.textContent='Photo ready · tap a wall to select';$('pp-download').disabled=true;$('pp-undo').disabled=true;URL.revokeObjectURL(url);};
-    img.onerror=()=>{status.textContent='Could not open this photo. Try another image.';URL.revokeObjectURL(url);};img.src=url;
+  async function loadFile(file) {
+    if (!file) return;
+    if (!/^image\\/(jpeg|png|webp)$/i.test(file.type || '')) {
+      status.textContent = 'Unsupported file. Choose a JPG, PNG or WebP photo.';
+      return;
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      status.textContent = 'Photo is over 15 MB. Choose a smaller image.';
+      return;
+    }
+    status.textContent = 'Opening photo…';
+    try {
+      let bitmap;
+      if ('createImageBitmap' in window) {
+        try { bitmap = await createImageBitmap(file); } catch (_) { bitmap = null; }
+      }
+      if (bitmap) {
+        const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+        const w = Math.max(1, Math.round(bitmap.width * scale));
+        const h = Math.max(1, Math.round(bitmap.height * scale));
+        canvas.width = w; canvas.height = h;
+        ctx.drawImage(bitmap, 0, 0, w, h);
+        bitmap.close();
+      } else {
+        const url = URL.createObjectURL(file);
+        try {
+          const img = new Image();
+          await new Promise((resolve, reject) => {
+            img.onload = resolve;
+            img.onerror = () => reject(new Error('The browser could not decode this image.'));
+            img.src = url;
+          });
+          const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+          const w = Math.max(1, Math.round(img.naturalWidth * scale));
+          const h = Math.max(1, Math.round(img.naturalHeight * scale));
+          canvas.width = w; canvas.height = h;
+          ctx.drawImage(img, 0, 0, w, h);
+        } finally { URL.revokeObjectURL(url); }
+      }
+      original = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      image = true;
+      mask = new Uint8ClampedArray(canvas.width * canvas.height);
+      history = [];
+      empty.hidden = true;
+      canvas.style.display = 'block';
+      hint.hidden = false;
+      status.textContent = 'Photo ready · tap a wall to select';
+      $('pp-download').disabled = true;
+      $('pp-undo').disabled = true;
+    } catch (error) {
+      status.textContent = 'Could not read this photo. If it is in OneDrive, WhatsApp or a phone-linked cloud folder, first download it or copy it to Pictures/Desktop, wait for the local copy to finish, then choose that copy. You can also drag a downloaded photo onto the preview.';
+      console.warn('[Painter Plus] Photo import failed:', error);
+    }
   }
   function renderPalette() {
     const q=$('pp-colour-search').value.trim().toLowerCase();
@@ -115,7 +161,25 @@
   $('pp-colour-search').addEventListener('input',renderPalette);
   $('pp-custom-colour').addEventListener('input',e=>{current=e.target.value.toUpperCase();currentName='Custom colour';compare=false;renderPalette();render();});
   $('pp-finish').addEventListener('change',()=>{compare=false;render();});
-  upload.addEventListener('change',e=>loadFile(e.target.files&&e.target.files[0]));
+  upload.addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    loadFile(file);
+    // Allow selecting the same file again after a failed/cancelled attempt.
+    e.target.value = '';
+  });
+  const photoStage = $('pp-photo-stage');
+  ['dragenter', 'dragover'].forEach(type => photoStage.addEventListener(type, e => {
+    e.preventDefault();
+    photoStage.classList.add('is-file-dragging');
+  }));
+  ['dragleave', 'drop'].forEach(type => photoStage.addEventListener(type, e => {
+    e.preventDefault();
+    photoStage.classList.remove('is-file-dragging');
+  }));
+  photoStage.addEventListener('drop', e => {
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (file) loadFile(file);
+  });
   document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>{tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>{x.classList.toggle('is-active',x===b);x.setAttribute('aria-pressed',String(x===b));});}));
   canvas.addEventListener('pointerdown',e=>{if(!original)return;const p=point(e);if(tool==='select'){selectRegion(p.x,p.y);return;}pushHistory();drawing=true;lastPoint=p;canvas.setPointerCapture(e.pointerId);brush(p.x,p.y,tool==='erase');render();});
   canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=point(e);drawStroke(lastPoint,p,tool==='erase');lastPoint=p;render();});
