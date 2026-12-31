@@ -135,6 +135,18 @@
     check(!!$('pp-room-upload') && !!$('pp-room-canvas'), 'photo upload and preview canvas are present');
     check(!!window.PPPhotoColourLab, 'photo colour engine initializes');
     check(document.querySelectorAll('#pp-shade-grid .pp-shade').length >= 12, 'curated colour shades render');
+    check((window.PPBrandShades || []).length >= 70, 'researched Indian brand shade catalogue loads');
+    check(!!$('pp-brand-filter') && !!$('pp-combo-grid'), 'brand filter and designer combination cards are available');
+    check((window.PPBrandShadeSources || {})['Asian Paints'] && (window.PPBrandShadeSources || {}).Berger, 'official shade-card source references are registered');
+    if ($('pp-brand-filter')) {
+      $('pp-brand-filter').value = 'Nerolac';
+      $('pp-brand-filter').dispatchEvent(new Event('change', { bubbles: true }));
+      check(Array.from(document.querySelectorAll('#pp-shade-grid .pp-shade')).every(b => b.dataset.brand === 'Nerolac'), 'brand filter shows only Nerolac shades');
+      $('pp-brand-filter').value = 'all';
+      $('pp-brand-filter').dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    check(document.querySelectorAll('#pp-combo-grid .pp-combo-card').length >= 6, 'designer combination suggestions render');
+
     check(!!$('pp-tolerance') && !!$('pp-brush') && !!$('pp-undo'), 'smart selection, brush and undo controls are available');
     check(!!document.querySelector('.pp-upload-help'), 'Windows cloud-file-provider recovery guidance is visible');
     check(!!$('pp-photo-stage'), 'photo stage supports drag-and-drop import');

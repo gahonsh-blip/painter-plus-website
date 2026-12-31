@@ -73,9 +73,9 @@
             <aside class="pp-colour-panel">
               <div class="pp-step"><span>01</span><div><h3>Choose a colour</h3><p>Pick a shade or enter your own.</p></div></div>
               <div class="pp-colour-search"><label for="pp-colour-search">Find a colour</label><input id="pp-colour-search" type="search" placeholder="Search shade name or HEX"></div>
-              <div class="pp-colour-families" role="group" aria-label="Colour families"><button type="button" class="is-active" data-family="all">All</button><button type="button" data-family="neutral">Neutral</button><button type="button" data-family="green">Green</button><button type="button" data-family="blue">Blue</button><button type="button" data-family="warm">Warm</button></div>
-              <div class="pp-shade-grid" id="pp-shade-grid"></div>
-              <div class="pp-custom-shade"><label for="pp-custom-colour">Custom shade</label><input id="pp-custom-colour" type="color" value="#d9d3c6"><output id="pp-selected-hex">#D9D3C6</output></div>
+              <label class="pp-field-label" for="pp-brand-filter">Paint brand shade cards</label><select id="pp-brand-filter"><option value="all">All brands &amp; Painter Plus shades</option><option>Asian Paints</option><option>Berger</option><option>Dulux</option><option>Indigo</option><option>Nerolac</option></select><div class="pp-catalog-note">Brand names and shade codes are transcribed from public brand catalogues. Screen HEX values are approximate previews, not machine tint formulas.</div><div class="pp-colour-families" role="group" aria-label="Colour families"><button type="button" class="is-active" data-family="all">All</button><button type="button" data-family="neutral">Neutral</button><button type="button" data-family="green">Green</button><button type="button" data-family="blue">Blue</button><button type="button" data-family="warm">Warm</button></div>
+              <div class="pp-shade-grid" id="pp-shade-grid"></div><div class="pp-combo-heading"><h3>Designer combinations</h3><p>Quick palettes clients commonly ask to compare</p></div><div class="pp-combo-grid" id="pp-combo-grid"></div><div class="pp-brand-sources"><strong>Official shade-card references</strong><p><a href="https://www.asianpaints.com/resources/tools/catalogue-directory.html" target="_blank" rel="noopener">Asian Paints</a><a href="https://www.bergerpaints.com/colour/colour-catalogue" target="_blank" rel="noopener">Berger</a><a href="https://www.dulux.in/en/colour-books-shade-cards" target="_blank" rel="noopener">Dulux</a><a href="https://indigopaints.com/fan-deck/" target="_blank" rel="noopener">Indigo</a><a href="https://www.nerolac.com/colour-catalogue" target="_blank" rel="noopener">Nerolac</a></p></div>
+              <div class="pp-custom-shade"><label for="pp-custom-colour">Custom shade</label><input id="pp-custom-colour" type="color" value="#d9d3c6"><output id="pp-selected-hex">#D9D3C6</output><button type="button" id="pp-copy-shade" class="pp-copy-shade">Copy shade details</button></div>
               <div class="pp-selected-shade"><span id="pp-selected-chip"></span><div><strong id="pp-selected-name">Sandstone</strong><small id="pp-selected-code">Custom · #D9D3C6</small></div></div>
               <div class="pp-step pp-step-second"><span>02</span><div><h3>Make it yours</h3><p>Preview the paint with a natural finish.</p></div></div>
               <label class="pp-field-label" for="pp-finish">Paint finish</label><select id="pp-finish"><option value="matte">Matte · soft, low sheen</option><option value="eggshell">Eggshell · gentle glow</option><option value="satin">Satin · smooth sheen</option><option value="gloss">Gloss · high shine</option></select>
@@ -529,7 +529,7 @@
     <script src="./js/measure.js" defer></script>
     <script src="./js/photo-studio.js" defer></script>
     <script src="./js/color-studio.js" defer></script>
-    <script src="./js/color-studio-pro.js" defer></script>
+    <script src="./js/brand-shade-catalog.js" defer></script>\n    <script src="./js/color-studio-pro.js" defer></script>
     <script src="./js/script.js" defer></script>
   <script defer src="./js/smart-bot.js"></script>
 </body>
