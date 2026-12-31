@@ -63,7 +63,10 @@
     navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister())).catch(() => {});
   }
 
+  let finished = false;
   function finish() {
+    if (finished) return;
+    finished = true;
     const pre = document.createElement('pre');
     pre.id = 'reviews-selftest';
     pre.style.cssText = 'white-space:pre-wrap;background:#0b1b33;color:#e2e8f0;padding:18px;margin:30px auto;max-width:900px;border-radius:12px;font-size:13px;line-height:1.6';
@@ -211,6 +214,12 @@
     finish();
   }
 
-  if (document.readyState === 'complete') run();
-  else window.addEventListener('load', run);
+  function start() {
+    Promise.resolve().then(run).catch((e) => {
+      fail('harness threw: ' + (e && (e.stack || e.message) || e));
+      finish();
+    });
+  }
+  if (document.readyState === 'complete') start();
+  else window.addEventListener('load', start, { once: true });
 })();
