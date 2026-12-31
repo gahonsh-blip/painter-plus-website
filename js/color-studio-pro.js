@@ -115,7 +115,7 @@
   }
   async function loadFile(file) {
     if (!file) return;
-    if (!/^image\\/(jpeg|png|webp)$/i.test(file.type || '')) {
+    if (!/^image\/(jpeg|png|webp)$/i.test(file.type || '')) {
       status.textContent = 'Unsupported file. Choose a JPG, PNG or WebP photo.';
       return;
     }
