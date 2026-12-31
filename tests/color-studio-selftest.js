@@ -146,6 +146,17 @@
       $('pp-brand-filter').dispatchEvent(new Event('change', { bubbles: true }));
     }
     check(document.querySelectorAll('#pp-combo-grid .pp-combo-card').length >= 6, 'designer combination suggestions render');
+    check((window.PPDesignerCombos || []).length >= 20, 'room-wise interior and exterior combinations load');
+    check(!!$('pp-light-level') && !!$('pp-light-warmth') && !!$('pp-colour-depth'), 'lighting intensity, colour temperature and depth controls are present');
+    check(!!$('pp-master-match') && !!$('pp-room-type') && !!$('pp-room-combos'), 'master room matching controller is present');
+    check(!!$('pp-master-result') && document.querySelectorAll('#pp-room-combos .pp-room-combo-card').length > 0, 'room palette cards are rendered');
+    if ($('pp-room-type') && $('pp-master-match')) {
+      $('pp-room-type').value = 'kitchen';
+      $('pp-room-type').dispatchEvent(new Event('change', { bubbles: true }));
+      $('pp-master-match').click();
+      check(window.PPPhotoColourLab.getState().room === 'kitchen', 'master controller applies selected room type');
+      check(document.querySelectorAll('#pp-room-combos .pp-room-combo-card').length >= 3, 'kitchen combinations are filtered and displayed');
+    }
 
     check(!!$('pp-tolerance') && !!$('pp-brush') && !!$('pp-undo'), 'smart selection, brush and undo controls are available');
     check(!!document.querySelector('.pp-upload-help'), 'Windows cloud-file-provider recovery guidance is visible');
@@ -153,6 +164,9 @@
     check(document.querySelector('.pp-local-badge') && document.querySelector('.pp-realism-note'), 'photo privacy and physical-sample guidance are visible');
     const familyGreen = document.querySelector('[data-family="green"]');
     if (familyGreen) { familyGreen.click(); check(Array.from(document.querySelectorAll('#pp-shade-grid .pp-shade')).every(b => b.dataset.name), 'colour-family filtering renders shade cards'); }
+    if ($('pp-light-level')) { $('pp-light-level').value = '25'; $('pp-light-level').dispatchEvent(new Event('input', { bubbles: true })); check(window.PPPhotoColourLab.getState().light === 25, 'lighting intensity changes live preview state'); }
+    if ($('pp-light-warmth')) { $('pp-light-warmth').value = '12'; $('pp-light-warmth').dispatchEvent(new Event('input', { bubbles: true })); check(window.PPPhotoColourLab.getState().warmth === 12, 'warm/cool lighting temperature updates'); }
+    if ($('pp-colour-depth')) { $('pp-colour-depth').value = '55'; $('pp-colour-depth').dispatchEvent(new Event('input', { bubbles: true })); check(window.PPPhotoColourLab.getState().depth === 55, 'paint colour depth control updates'); }
     const customShade = $('pp-custom-colour');
     if (customShade) { customShade.value = '#123456'; customShade.dispatchEvent(new Event('input', { bubbles: true })); check($('pp-selected-hex').textContent === '#123456', 'custom shade updates the selected colour'); }
 
