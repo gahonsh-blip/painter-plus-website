@@ -14,12 +14,14 @@
   const tolerance = $('pp-tolerance');
   const brushSize = $('pp-brush');
   const shadesEl = $('pp-shade-grid');
-  const palette = [
+  const starterPalette = [
     ['Warm Ivory','#F2EBDD','neutral'],['Soft Linen','#E8E0D2','neutral'],['Sandstone','#D9D3C6','neutral'],['Mushroom','#B8AA98','neutral'],['Stone Grey','#A9AAA5','neutral'],['Cloud White','#F6F5F0','neutral'],
     ['Sage Mist','#C5D1C2','green'],['Eucalyptus','#A7B99F','green'],['Olive Grove','#78866B','green'],['Forest Shade','#405B48','green'],['Mint Leaf','#D2E2D4','green'],
     ['Sky Wash','#C9DDEA','blue'],['Coastal Blue','#789FB6','blue'],['Deep Ocean','#365A70','blue'],['Dusty Blue','#9BAFBD','blue'],
     ['Blush Clay','#D9B5A8','warm'],['Terracotta','#B96E57','warm'],['Soft Peach','#E9C3A8','warm'],['Golden Sand','#D7B77C','warm'],['Rosewood','#865C58','warm']
   ];
+  const palette = starterPalette.concat((window.PPBrandShades || []).map(s => [s.name,s.hex,s.family,s.brand,s.code]));
+  let selectedBrand = 'all';
   let image = null, original = null, mask = null, current = '#D9D3C6', currentName = 'Sandstone', family = 'all', tool = 'select', compare = false, history = [], drawing = false, lastPoint = null;
   const maxSide = 1500;
   const safeHex = (v) => /^#[0-9a-f]{6}$/i.test(v);
@@ -35,8 +37,8 @@
     $('pp-selected-chip').style.background=current;
     $('pp-selected-hex').textContent=current.toUpperCase();
     $('pp-selected-name').textContent=currentName;
-    $('pp-selected-code').textContent='Preview shade · '+current.toUpperCase();
-    const params=new URLSearchParams({shade:current.slice(1),name:currentName,finish:$('pp-finish').value});
+    $('pp-selected-code').textContent=(window.PPSelectedBrand ? window.PPSelectedBrand+' · '+window.PPSelectedCode+' · ' : 'Digital preview · ')+current.toUpperCase();
+    const params=new URLSearchParams({shade:current.slice(1),name:currentName,finish:$('pp-finish').value,brand:window.PPSelectedBrand||'',code:window.PPSelectedCode||''});
     $('pp-quote').href='./contact.html?'+params.toString();
     if (!original || !mask) return;
     const out = new ImageData(new Uint8ClampedArray(original.data), original.width, original.height);
@@ -153,13 +155,15 @@
   }
   function renderPalette() {
     const q=$('pp-colour-search').value.trim().toLowerCase();
-    const items=palette.filter(([name,hex,f])=>(family==='all'||family===f)&&(!q||name.toLowerCase().includes(q)||hex.toLowerCase().includes(q)));
-    shadesEl.innerHTML=items.map(([name,hex])=>'<button type="button" class="pp-shade'+(hex===current?' is-active':'')+'" data-hex="'+hex+'" data-name="'+name+'" aria-label="'+name+' '+hex+'" title="'+name+'"><span style="background:'+hex+'"></span><small>'+name+'</small></button>').join('');
+    const items=palette.filter(([name,hex,f,brand,code])=>(family==='all'||family===f)&&(selectedBrand==='all'||(brand||'Painter Plus')===selectedBrand)&&(!q||[name,hex,brand||'',code||''].join(' ').toLowerCase().includes(q)));
+    shadesEl.innerHTML=items.map(([name,hex,f,brand,code])=>'<button type="button" class="pp-shade'+(hex===current?' is-active':'')+'" data-hex="'+hex+'" data-name="'+name+'" data-brand="'+(brand||'')+'" data-code="'+(code||'')+'" aria-label="'+name+' '+(code||hex)+'" title="'+name+' · '+(code||hex)+'"><span style="background:'+hex+'"></span><small>'+name+'</small><em>'+(brand?brand+' · '+code:hex)+'</em></button>').join('');
   }
-  shadesEl.addEventListener('click',e=>{const b=e.target.closest('[data-hex]');if(!b)return;current=b.dataset.hex;currentName=b.dataset.name;compare=false;renderPalette();render();});
+  shadesEl.addEventListener('click',e=>{const b=e.target.closest('[data-hex]');if(!b)return;current=b.dataset.hex;currentName=b.dataset.name;window.PPSelectedBrand=b.dataset.brand||'';window.PPSelectedCode=b.dataset.code||'';compare=false;renderPalette();render();});
   document.querySelectorAll('[data-family]').forEach(b=>b.addEventListener('click',()=>{family=b.dataset.family;document.querySelectorAll('[data-family]').forEach(x=>x.classList.toggle('is-active',x===b));renderPalette();}));
   $('pp-colour-search').addEventListener('input',renderPalette);
-  $('pp-custom-colour').addEventListener('input',e=>{current=e.target.value.toUpperCase();currentName='Custom colour';compare=false;renderPalette();render();});
+  const brandFilter=$('pp-brand-filter');
+  if(brandFilter) brandFilter.addEventListener('change',e=>{selectedBrand=e.target.value;renderPalette();});
+  $('pp-custom-colour').addEventListener('input',e=>{current=e.target.value.toUpperCase();currentName='Custom colour';window.PPSelectedBrand='';window.PPSelectedCode='';compare=false;renderPalette();render();});
   $('pp-finish').addEventListener('change',()=>{compare=false;render();});
   upload.addEventListener('change', e => {
     const file = e.target.files && e.target.files[0];
@@ -191,6 +195,11 @@
   $('pp-clear').addEventListener('click',()=>{if(!mask)return;pushHistory();mask.fill(0);compare=false;render();status.textContent='Paint cleared · select another wall';});
   $('pp-compare').addEventListener('click',()=>{if(!original)return;compare=!compare;$('pp-compare').textContent=compare?'Show painted preview':'Show original';render();});
   $('pp-download').addEventListener('click',()=>{if(!original)return;const was=compare;compare=false;render();const a=document.createElement('a');a.download='painter-plus-colour-preview.jpg';a.href=canvas.toDataURL('image/jpeg',0.92);a.click();compare=was;render();});
+  const comboGrid=$('pp-combo-grid');
+  if(comboGrid) comboGrid.innerHTML=[{"title":"Warm Modern","desc":"Popular neutral base with a warm feature wall","colors":[["Warm Ivory","#F2EBDD"],["Greige","#CFC5B7"],["Terracotta","#B96E57"]]},{"title":"Sage Calm","desc":"Soft green, creamy white and natural wood tones","colors":[["Cloud White","#F6F5F0"],["Sage Mist","#C5D1C2"],["Olive Grove","#78866B"]]},{"title":"Blue Serenity","desc":"Cool bedroom or study combination","colors":[["Soft Linen","#E8E0D2"],["Sky Wash","#C9DDEA"],["Deep Ocean","#365A70"]]},{"title":"Earth & Clay","desc":"Earthy Indian palette for a warm, grounded look","colors":[["Sandstone","#D9D3C6"],["Golden Sand","#D7B77C"],["Terracotta","#B96E57"]]},{"title":"Classic Exterior","desc":"Light body shade with stronger trim and gate accent","colors":[["Warm Ivory","#F2EBDD"],["Stone Grey","#A9AAA5"],["Forest Shade","#405B48"]]},{"title":"Soft Luxury","desc":"Layered neutrals for a quiet premium interior","colors":[["Cloud White","#F6F5F0"],["Mushroom","#B8AA98"],["Stone Grey","#A9AAA5"]]},{"title":"Kids Playful","desc":"Fresh pastels with one energetic accent","colors":[["Cloud White","#F6F5F0"],["Mint Leaf","#D2E2D4"],["Blush Clay","#D9B5A8"]]},{"title":"Modern Contrast","desc":"Clean neutral, charcoal-like blue and soft grey","colors":[["Soft Linen","#E8E0D2"],["Dusty Blue","#9BAFBD"],["Deep Ocean","#365A70"]]}].map(c=>'<article class="pp-combo-card"><strong>'+c.title+'</strong><small>'+c.desc+'</small><div>'+c.colors.map(v=>'<button type="button" class="pp-combo-swatch" data-hex="'+v[1]+'" data-name="'+v[0]+'" title="Use '+v[0]+'" style="background:'+v[1]+'" aria-label="Use '+v[0]+'"></button>').join('')+'</div></article>').join('');
+  if(comboGrid) comboGrid.addEventListener('click',e=>{const b=e.target.closest('[data-hex]');if(!b)return;current=b.dataset.hex;currentName=b.dataset.name;window.PPSelectedBrand='';window.PPSelectedCode='';compare=false;renderPalette();render();});
+  const copyCode=$('pp-copy-shade');
+  if(copyCode) copyCode.addEventListener('click',async()=>{const text=[currentName,window.PPSelectedBrand,window.PPSelectedCode,current.toUpperCase()].filter(Boolean).join(' · ');try{await navigator.clipboard.writeText(text);status.textContent='Shade details copied';}catch(_){status.textContent=text;}});
   renderPalette();
   window.PPPhotoColourLab={getState:()=>({loaded:!!original,selectedPixels:mask?mask.reduce((n,v)=>n+(v>0),0):0,shade:current,tool}),selectRegion,render};
 })();
