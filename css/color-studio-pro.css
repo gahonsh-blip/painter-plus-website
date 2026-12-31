@@ -80,3 +80,25 @@
 @media(max-width:560px){.pp-combo-grid{grid-template-columns:1fr 1fr}.pp-shade small{font-size:.63rem}.pp-shade em{font-size:.52rem}}
 
 .pp-brand-sources{margin-top:12px;padding:10px;border-top:1px solid #edf1ef}.pp-brand-sources strong{display:block;font-size:.7rem;color:#52675e}.pp-brand-sources p{display:flex;flex-wrap:wrap;gap:7px;margin:7px 0 0}.pp-brand-sources a{font-size:.67rem;color:#176b55;text-decoration:underline}
+
+/* Lighting lab + Master Match controller */
+.pp-lighting-controls,.pp-master-controller{margin-top:16px;padding:15px;border:1px solid #dce7e1;border-radius:15px;background:linear-gradient(145deg,#fff,#f3f8f5);box-shadow:0 8px 24px #183f3010}
+.pp-control-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.pp-control-heading>div>span{font-size:.61rem;letter-spacing:.12em;font-weight:800;color:#678477}
+.pp-control-heading h3{margin:3px 0 0;font-size:1rem;color:#173d30}
+.pp-control-badge{font-size:.63rem;color:#286b52;background:#e3f2e9;border-radius:99px;padding:5px 8px}
+.pp-lighting-controls label,.pp-master-controller label{display:flex;justify-content:space-between;gap:10px;margin:11px 0 5px;font-size:.76rem;font-weight:700;color:#294b3d}
+.pp-lighting-controls output{font-variant-numeric:tabular-nums;color:#176b55}
+.pp-lighting-controls input[type=range]{width:100%;accent-color:#176b55;min-height:28px}
+.pp-range-captions{display:flex;justify-content:space-between;color:#82918a;font-size:.62rem;margin-top:-4px}
+.pp-lighting-controls>p,.pp-master-controller>p{font-size:.69rem;line-height:1.5;color:#74837c;margin:10px 0 0}
+.pp-master-controller select{width:100%;min-height:44px;padding:9px 11px;border:1px solid #d3e0d9;border-radius:10px;background:#fff;color:#244739;font:inherit}
+.pp-master-button{width:100%;min-height:48px;margin-top:10px;border:0;border-radius:11px;background:linear-gradient(110deg,#176b55,#2d8a68);color:white;font-weight:800;font-size:.86rem;cursor:pointer;box-shadow:0 6px 15px #176b5528}
+.pp-room-combo-grid{display:grid;gap:9px;margin-top:12px}
+.pp-room-combo-card{padding:10px;border:1px solid #e0e9e4;border-radius:11px;background:#fff}
+.pp-room-combo-title{display:flex;flex-direction:column;gap:3px;margin-bottom:8px}.pp-room-combo-title strong{font-size:.78rem;color:#234638}.pp-room-combo-title small{font-size:.63rem;color:#839189;text-transform:capitalize}
+.pp-room-combo-swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pp-room-swatch{min-height:52px;border:1px solid #0002;border-radius:8px;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding:4px}
+.pp-room-swatch span{font-size:.58rem;font-weight:800;color:#17251f;background:#ffffffc9;border-radius:5px;padding:2px 4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pp-room-swatch:focus-visible,.pp-master-button:focus-visible{outline:3px solid #d7a84c;outline-offset:2px}
+@media(max-width:560px){.pp-lighting-controls,.pp-master-controller{padding:12px}.pp-room-swatch{min-height:46px}.pp-room-swatch span{font-size:.52rem}}
