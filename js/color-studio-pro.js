@@ -32,6 +32,12 @@
   }
   function hexRgb(hex) { return [parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)]; }
   function render() {
+    $('pp-selected-chip').style.background=current;
+    $('pp-selected-hex').textContent=current.toUpperCase();
+    $('pp-selected-name').textContent=currentName;
+    $('pp-selected-code').textContent='Preview shade · '+current.toUpperCase();
+    const params=new URLSearchParams({shade:current.slice(1),name:currentName,finish:$('pp-finish').value});
+    $('pp-quote').href='./contact.html?'+params.toString();
     if (!original || !mask) return;
     const out = new ImageData(new Uint8ClampedArray(original.data), original.width, original.height);
     if (!compare) {
@@ -53,12 +59,6 @@
     canvas.width=original.width; canvas.height=original.height;
     ctx.putImageData(compare ? original : out,0,0);
     $('pp-download').disabled=false;
-    $('pp-selected-chip').style.background=current;
-    $('pp-selected-hex').textContent=current.toUpperCase();
-    $('pp-selected-name').textContent=currentName;
-    $('pp-selected-code').textContent='Preview shade · '+current.toUpperCase();
-    const params=new URLSearchParams({shade:current.slice(1),name:currentName,finish:$('pp-finish').value});
-    $('pp-quote').href='./contact.html?'+params.toString();
   }
   function selectRegion(x,y) {
     if (!original || !mask) return;
