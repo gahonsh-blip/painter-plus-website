@@ -233,41 +233,18 @@
     });
   }
 
-  // Sample crew so the roster is visible from day one. All of them are
-  // Painters — the Head re-roles them as needed from their profile pages.
+  // Verified historical Painter Plus wage records identify these six painters.
+  // Keep unverified profile claims blank; the Head can complete profiles later.
   function sampleCrew() {
     return [
-      Object.assign(blankMember('painter'), {
-        id: 'ramesh-kumar', name: 'Ramesh Kumar', role: 'painter', order: 1,
-        title: 'Senior Painter',
-        tagline: 'Interior and exterior finishing with a steady hand.',
-        bio: 'Handles interior and exterior coats, cutting-in and trim work. Known for clean edges and tidy sites.',
-        skills: 'Interior painting, Exterior painting, Cutting-in, Trim work',
-        languages: 'Hindi, Nagpuri',
-        serviceAreas: 'Khunti, Ranchi',
-        availability: 'Mon–Sat · 9:00 am – 6:00 pm'
-      }),
-      Object.assign(blankMember('painter'), {
-        id: 'suresh-mahto', name: 'Suresh Mahto', role: 'painter', order: 2,
-        title: 'Texture & Putty Specialist',
-        tagline: 'Wall putty, crack filling and designer textures.',
-        bio: 'Specialises in surface preparation — putty, sanding and hand-troweled texture finishes.',
-        skills: 'Wall putty, Crack filling, Sanding, Designer textures',
-        languages: 'Hindi, English',
-        serviceAreas: 'Khunti, Ranchi, Simdega',
-        availability: 'Mon–Sat · 9:00 am – 6:00 pm'
-      }),
-      Object.assign(blankMember('painter'), {
-        id: 'ajay-munda', name: 'Ajay Munda', role: 'painter', order: 3,
-        title: 'Painter',
-        tagline: 'Reliable coats, on time, on budget.',
-        bio: 'Works across residential and commercial projects, from single rooms to full buildings.',
-        skills: 'Interior painting, Exterior painting, Roller work',
-        languages: 'Hindi, Nagpuri',
-        serviceAreas: 'Khunti, Gumla',
-        availability: 'Mon–Sat · 9:00 am – 6:00 pm'
-      })
-    ];
+      'Vikash', 'Sunil', 'Rupesh', 'Mahadev', 'Bahadur', 'Gurucharan'
+    ].map((name, index) => Object.assign(blankMember('painter'), {
+      id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+      name: name,
+      role: 'painter',
+      title: 'Painter',
+      order: index + 1
+    }));
   }
 
   // Escapes text AND the quote characters, so it is safe in both text nodes
@@ -316,6 +293,23 @@
         .filter(m => (typeof m.id === 'string' && m.id.trim()) || typeof m.id === 'number')
         .map(cleanMember)
       : [];
+    // Migrate only the exact three fictitious starter profiles shipped by
+    // older versions. Preserve every other member and any custom roster data.
+    const oldStarter = [
+      ['ramesh-kumar', 'Ramesh Kumar'],
+      ['suresh-mahto', 'Suresh Mahto'],
+      ['ajay-munda', 'Ajay Munda']
+    ];
+    const isOldStarterRoster = oldStarter.every(([id, name]) =>
+      valid.some(m => m.id === id && m.name === name)
+    );
+    if (isOldStarterRoster) {
+      const retained = valid.filter(m => !oldStarter.some(([id]) => m.id === id));
+      const migrated = retained.concat(sampleCrew().map(cleanMember));
+      if (write(migrated)) return migrated;
+      return valid;
+    }
+
     // An empty or wholly invalid store must not leave the site with no roster
     // at all: every public team/profile page would render nothing. Seed the
     // defaults just as a first visit does.
