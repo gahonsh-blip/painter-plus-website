@@ -1,5 +1,5 @@
 // The deploy workflow replaces this source version with the main commit SHA.
-const CACHE_NAME = 'painter-plus-v46';
+const CACHE_NAME = 'painter-plus-v47';
 const BASE_PATH = self.location.pathname.replace(/\/[^/]*$/, '/');
 const ASSETS = [
   `${BASE_PATH}`,
@@ -20,12 +20,14 @@ const ASSETS = [
   `${BASE_PATH}worklog.html`,
   `${BASE_PATH}erp.html`,
   `${BASE_PATH}css/style.css`,
+  `${BASE_PATH}css/color-studio-pro.css`,
   `${BASE_PATH}js/auth-config.js`,
   `${BASE_PATH}js/auth.js`,
   `${BASE_PATH}js/login-page.js`,
   `${BASE_PATH}js/accounts-page.js`,
   `${BASE_PATH}js/script.js`,
   `${BASE_PATH}js/color-studio.js`,
+  `${BASE_PATH}js/color-studio-pro.js`,
   `${BASE_PATH}js/team.js`,
   `${BASE_PATH}js/measure.js`,
   `${BASE_PATH}js/photo-studio.js`,
