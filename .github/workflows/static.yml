@@ -45,6 +45,8 @@ jobs:
           chromium --version
       - name: Check local HTML links, anchors, images and PWA icons
         run: python tests/static-site-integrity.py
+      - name: Test service-worker image caching and gallery decode failures
+        run: node tests/service-worker-image-cache.test.js
       - name: Run complete unit and browser regression suite
         run: bash tests/run-all-headless.sh 8170
 
