@@ -69,12 +69,35 @@
               <div class="pp-photo-actions"><label class="pp-secondary-button" for="pp-room-upload">＋ Change photo</label><button class="pp-tool-button is-active" type="button" data-tool="select" aria-pressed="true">✦ Smart select</button><button class="pp-tool-button" type="button" data-tool="brush" aria-pressed="false">Brush</button><button class="pp-tool-button" type="button" data-tool="erase" aria-pressed="false">Erase</button><button class="pp-tool-button" id="pp-undo" type="button" disabled>↶ Undo</button><button class="pp-tool-button" id="pp-clear" type="button">Clear paint</button></div>
               <div class="pp-adjust-row"><label for="pp-tolerance">Selection range <output id="pp-tolerance-value">26</output></label><input id="pp-tolerance" type="range" min="8" max="70" value="26"><label for="pp-brush">Brush size <output id="pp-brush-value">36 px</output></label><input id="pp-brush" type="range" min="8" max="120" value="36"></div>
               <div class="pp-photo-actions pp-export-actions"><button class="pp-secondary-button" id="pp-compare" type="button">Show original</button><button class="pp-primary-button" id="pp-download" type="button" disabled>Download preview ↓</button></div>
+              <section class="pp-lighting-controls" aria-labelledby="pp-lighting-title">
+                <div class="pp-control-heading"><div><span>LIVE ROOM SIMULATION</span><h3 id="pp-lighting-title">Lighting &amp; colour depth</h3></div><span class="pp-control-badge">Adjust &amp; compare</span></div>
+                <label for="pp-light-level">Room light intensity <output id="pp-light-level-value">0%</output></label>
+                <input id="pp-light-level" type="range" min="-45" max="55" value="0">
+                <div class="pp-range-captions"><span>Dim / evening</span><span>Bright daylight</span></div>
+                <label for="pp-light-warmth">Light temperature <output id="pp-light-warmth-value">0</output></label>
+                <input id="pp-light-warmth" type="range" min="-30" max="30" value="0">
+                <div class="pp-range-captions"><span>Cool white</span><span>Warm yellow</span></div>
+                <label for="pp-colour-depth">Paint colour depth <output id="pp-colour-depth-value">83%</output></label>
+                <input id="pp-colour-depth" type="range" min="35" max="100" value="83">
+                <div class="pp-range-captions"><span>Soft / light</span><span>Deep / rich</span></div>
+                <p>Screen simulation only. Actual light depends on window direction, bulbs, wall texture and time of day.</p>
+              </section>
             </div>
             <aside class="pp-colour-panel">
               <div class="pp-step"><span>01</span><div><h3>Choose a colour</h3><p>Pick a shade or enter your own.</p></div></div>
               <div class="pp-colour-search"><label for="pp-colour-search">Find a colour</label><input id="pp-colour-search" type="search" placeholder="Search shade name or HEX"></div>
               <label class="pp-field-label" for="pp-brand-filter">Paint brand shade cards</label><select id="pp-brand-filter"><option value="all">All brands &amp; Painter Plus shades</option><option>Asian Paints</option><option>Berger</option><option>Dulux</option><option>Indigo</option><option>Nerolac</option></select><div class="pp-catalog-note">Brand names and shade codes are transcribed from public brand catalogues. Screen HEX values are approximate previews, not machine tint formulas.</div><div class="pp-colour-families" role="group" aria-label="Colour families"><button type="button" class="is-active" data-family="all">All</button><button type="button" data-family="neutral">Neutral</button><button type="button" data-family="green">Green</button><button type="button" data-family="blue">Blue</button><button type="button" data-family="warm">Warm</button></div>
-              <div class="pp-shade-grid" id="pp-shade-grid"></div><div class="pp-combo-heading"><h3>Designer combinations</h3><p>Quick palettes clients commonly ask to compare</p></div><div class="pp-combo-grid" id="pp-combo-grid"></div><div class="pp-brand-sources"><strong>Official shade-card references</strong><p><a href="https://www.asianpaints.com/resources/tools/catalogue-directory.html" target="_blank" rel="noopener">Asian Paints</a><a href="https://www.bergerpaints.com/colour/colour-catalogue" target="_blank" rel="noopener">Berger</a><a href="https://www.dulux.in/en/colour-books-shade-cards" target="_blank" rel="noopener">Dulux</a><a href="https://indigopaints.com/fan-deck/" target="_blank" rel="noopener">Indigo</a><a href="https://www.nerolac.com/colour-catalogue" target="_blank" rel="noopener">Nerolac</a></p></div>
+              <div class="pp-shade-grid" id="pp-shade-grid"></div><section class="pp-master-controller" aria-labelledby="pp-master-title">
+                <div class="pp-control-heading"><div><span>ONE-TOUCH COLOUR PLANNER</span><h3 id="pp-master-title">Master Match Controller</h3></div><span>✦</span></div>
+                <label for="pp-room-type">Choose room / surface</label>
+                <select id="pp-room-type">
+                  <option value="all">All rooms &amp; exterior</option><option value="living">Living room / hall</option><option value="bedroom">Bedroom</option><option value="kitchen">Kitchen</option><option value="bathroom">Bathroom</option><option value="kids">Kids room</option><option value="study">Study / office</option><option value="dining">Dining room</option><option value="prayer">Prayer room</option><option value="balcony">Balcony</option><option value="facade">Exterior facade</option><option value="trim">Borders &amp; window trims</option><option value="gate">Gate &amp; boundary</option><option value="verandah">Verandah / porch</option><option value="wood">Doors &amp; woodwork</option>
+                </select>
+                <button type="button" id="pp-master-match" class="pp-master-button">✦ Match colours for my room</button>
+                <p id="pp-master-result" aria-live="polite">Choose a room, then let Master Match suggest a coordinated palette.</p>
+                <div class="pp-room-combo-grid" id="pp-room-combos"></div>
+              </section>
+              <div class="pp-combo-heading"><h3>Designer combinations</h3><p>Quick palettes clients commonly ask to compare</p></div><div class="pp-combo-grid" id="pp-combo-grid"></div><div class="pp-brand-sources"><strong>Official shade-card references</strong><p><a href="https://www.asianpaints.com/resources/tools/catalogue-directory.html" target="_blank" rel="noopener">Asian Paints</a><a href="https://www.bergerpaints.com/colour/colour-catalogue" target="_blank" rel="noopener">Berger</a><a href="https://www.dulux.in/en/colour-books-shade-cards" target="_blank" rel="noopener">Dulux</a><a href="https://indigopaints.com/fan-deck/" target="_blank" rel="noopener">Indigo</a><a href="https://www.nerolac.com/colour-catalogue" target="_blank" rel="noopener">Nerolac</a></p></div>
               <div class="pp-custom-shade"><label for="pp-custom-colour">Custom shade</label><input id="pp-custom-colour" type="color" value="#d9d3c6"><output id="pp-selected-hex">#D9D3C6</output><button type="button" id="pp-copy-shade" class="pp-copy-shade">Copy shade details</button></div>
               <div class="pp-selected-shade"><span id="pp-selected-chip"></span><div><strong id="pp-selected-name">Sandstone</strong><small id="pp-selected-code">Custom · #D9D3C6</small></div></div>
               <div class="pp-step pp-step-second"><span>02</span><div><h3>Make it yours</h3><p>Preview the paint with a natural finish.</p></div></div>
@@ -529,7 +552,7 @@
     <script src="./js/measure.js" defer></script>
     <script src="./js/photo-studio.js" defer></script>
     <script src="./js/color-studio.js" defer></script>
-    <script src="./js/brand-shade-catalog.js" defer></script>\n    <script src="./js/color-studio-pro.js" defer></script>
+    <script src="./js/brand-shade-catalog.js" defer></script>\n    <script src="./js/designer-room-combinations.js" defer></script>\n    <script src="./js/color-studio-pro.js" defer></script>
     <script src="./js/script.js" defer></script>
   <script defer src="./js/smart-bot.js"></script>
 </body>
