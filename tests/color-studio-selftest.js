@@ -173,11 +173,12 @@
 
     // ---- 9. A real browser-generated image imports through the file input ----
     try {
-      const probe = document.createElement('canvas');
-      probe.width = 8; probe.height = 8;
-      probe.getContext('2d').fillRect(0, 0, 8, 8);
-      const blob = await new Promise(resolve => probe.toBlob(resolve, 'image/png'));
-      if (blob) {
+      // Use a deterministic embedded PNG fixture. HTMLCanvasElement.toBlob()
+      // may never invoke its callback under Chromium's virtual-time budget.
+      const pngBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/S2cAAAAASUVORK5CYII=';
+      const bytes = Uint8Array.from(atob(pngBase64), ch => ch.charCodeAt(0));
+      const blob = new Blob([bytes], { type: 'image/png' });
+      if (blob.size > 0) {
         const file = new File([blob], 'color-studio-selftest.png', { type: 'image/png' });
         const input = $('pp-room-upload');
         Object.defineProperty(input, 'files', { configurable: true, value: [file] });
