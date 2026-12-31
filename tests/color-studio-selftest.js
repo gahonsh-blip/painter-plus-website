@@ -131,6 +131,17 @@
     check(colourParams.every((k) => /^[0-9a-f]{3}([0-9a-f]{3})?$/i.test(inner.get(k))),
       'every colour parameter is a bare hex: ' + colourParams.map((k) => k + '=' + inner.get(k)).join(' '));
 
+    // ---- 8. Photo-first visualizer shell and controls ----
+    check(!!$('pp-room-upload') && !!$('pp-room-canvas'), 'photo upload and preview canvas are present');
+    check(!!window.PPPhotoColourLab, 'photo colour engine initializes');
+    check(document.querySelectorAll('#pp-shade-grid .pp-shade').length >= 12, 'curated colour shades render');
+    check(!!$('pp-tolerance') && !!$('pp-brush') && !!$('pp-undo'), 'smart selection, brush and undo controls are available');
+    check(document.querySelector('.pp-local-badge') && document.querySelector('.pp-realism-note'), 'photo privacy and physical-sample guidance are visible');
+    const familyGreen = document.querySelector('[data-family="green"]');
+    if (familyGreen) { familyGreen.click(); check(Array.from(document.querySelectorAll('#pp-shade-grid .pp-shade')).every(b => b.dataset.name), 'colour-family filtering renders shade cards'); }
+    const customShade = $('pp-custom-colour');
+    if (customShade) { customShade.value = '#123456'; customShade.dispatchEvent(new Event('input', { bubbles: true })); check($('pp-selected-hex').textContent === '#123456', 'custom shade updates the selected colour'); }
+
     // ---- 7. The stage is still painted ----
     const painted = Array.from(document.querySelectorAll('.scene.active .paint-surface'))
       .filter((el) => /^rgb/.test(getComputedStyle(el).backgroundColor || ''));
