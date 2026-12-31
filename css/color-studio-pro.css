@@ -78,3 +78,5 @@
 .pp-combo-card>div{display:flex;gap:6px}.pp-combo-swatch{width:29px;height:29px;border:1px solid #0002;border-radius:8px;cursor:pointer}
 .pp-copy-shade{border:1px solid #d6e1dc;background:#f5faf7;color:#285542;border-radius:8px;padding:7px 9px;font-size:.7rem;cursor:pointer}
 @media(max-width:560px){.pp-combo-grid{grid-template-columns:1fr 1fr}.pp-shade small{font-size:.63rem}.pp-shade em{font-size:.52rem}}
+
+.pp-brand-sources{margin-top:12px;padding:10px;border-top:1px solid #edf1ef}.pp-brand-sources strong{display:block;font-size:.7rem;color:#52675e}.pp-brand-sources p{display:flex;flex-wrap:wrap;gap:7px;margin:7px 0 0}.pp-brand-sources a{font-size:.67rem;color:#176b55;text-decoration:underline}
