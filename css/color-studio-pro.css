@@ -61,3 +61,7 @@
 @media(max-width:900px){.pp-lab-grid{grid-template-columns:1fr}.pp-colour-panel{order:2}.pp-photo-stage{min-height:280px}.pp-lab-heading{align-items:flex-start;flex-direction:column}}
 @media(max-width:560px){.pp-colour-panel{padding:15px}.pp-photo-stage{min-height:230px}.pp-photo-actions{gap:6px}.pp-tool-button,.pp-secondary-button{font-size:.77rem;padding:9px 10px}.pp-export-actions .pp-primary-button{min-width:0}.pp-shade-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.pp-lab-foot{gap:8px 14px}.pp-lab-heading p{font-size:.9rem}}
 @media(prefers-reduced-motion:no-preference){.pp-primary-button,.pp-tool-button,.pp-shade{transition:transform .15s,border-color .15s,background .15s}.pp-primary-button:hover,.pp-upload-button:hover{transform:translateY(-1px)}}
+
+/* File import feedback and accessible drag-and-drop state. */
+.pp-upload-help{max-width:34rem;margin:12px auto 0;color:var(--text-muted,#64748b);font-size:.86rem;line-height:1.5;text-align:center}
+.pp-photo-stage.is-file-dragging{outline:3px dashed var(--primary,#176b55);outline-offset:-8px;background:rgba(23,107,85,.06)}
