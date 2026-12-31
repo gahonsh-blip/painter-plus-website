@@ -748,7 +748,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!img) return Promise.resolve(false);
     img.loading = 'eager';
     img.decoding = 'async';
-    if (img.complete && img.naturalWidth > 0) {
+    if (img.complete) {
+      if (!img.naturalWidth) return Promise.resolve(false);
       return img.decode ? img.decode().then(() => true).catch(() => true) : Promise.resolve(true);
     }
     return new Promise(resolve => {
