@@ -731,7 +731,8 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 
-/* Home hero project gallery: accessible manual controls + auto-advance */
+/* Home hero project gallery: preload before switching; never replace a visible
+   slide with an image that has not decoded successfully. */
 (() => {
   const root = document.getElementById('heroGallerySlides');
   const controls = document.getElementById('heroGalleryControls');
@@ -740,24 +741,59 @@ document.addEventListener('DOMContentLoaded', () => {
   const dots = [...controls.querySelectorAll('button')];
   const prev = document.getElementById('heroGalleryPrev');
   const next = document.getElementById('heroGalleryNext');
-  let current = 0;
-  let timer;
-  const show = (index) => {
-    current = (index + slides.length) % slides.length;
-    slides.forEach((slide, i) => slide.classList.toggle('is-active', i === current));
-    dots.forEach((dot, i) => {
-      const active = i === current;
-      dot.classList.toggle('is-active', active);
-      if (active) dot.setAttribute('aria-current', 'true');
-      else dot.removeAttribute('aria-current');
+  if (!slides.length) return;
+
+  const images = slides.map(slide => slide.querySelector('img'));
+  const ready = images.map(img => {
+    if (!img) return Promise.resolve(false);
+    img.loading = 'eager';
+    img.decoding = 'async';
+    if (img.complete) {
+      if (!img.naturalWidth) return Promise.resolve(false);
+      return img.decode ? img.decode().then(() => true).catch(() => true) : Promise.resolve(true);
+    }
+    return new Promise(resolve => {
+      const done = () => resolve(!!img.naturalWidth);
+      img.addEventListener('load', done, { once: true });
+      img.addEventListener('error', done, { once: true });
     });
+  });
+
+  let current = 0;
+  let timer = null;
+  let busy = false;
+  const paintControls = index => dots.forEach((dot, i) => {
+    const active = i === index;
+    dot.classList.toggle('is-active', active);
+    if (active) dot.setAttribute('aria-current', 'true');
+    else dot.removeAttribute('aria-current');
+  });
+  const show = async index => {
+    if (busy) return;
+    const target = (index + slides.length) % slides.length;
+    busy = true;
+    try {
+      const ok = await ready[target];
+      if (!ok) return; // keep the last known-good photo visible
+      const img = images[target];
+      if (img && img.decode) await img.decode().catch(() => {});
+      slides.forEach((slide, i) => slide.classList.toggle('is-active', i === target));
+      current = target;
+      paintControls(current);
+    } finally {
+      busy = false;
+    }
   };
-  const restart = () => { window.clearInterval(timer); timer = window.setInterval(() => show(current + 1), 4800); };
-  prev?.addEventListener('click', () => { show(current - 1); restart(); });
-  next?.addEventListener('click', () => { show(current + 1); restart(); });
-  dots.forEach((dot, i) => dot.addEventListener('click', () => { show(i); restart(); }));
+  const restart = () => {
+    window.clearInterval(timer);
+    timer = window.setInterval(() => { void show(current + 1); }, 4800);
+  };
+  prev?.addEventListener('click', () => { void show(current - 1); restart(); });
+  next?.addEventListener('click', () => { void show(current + 1); restart(); });
+  dots.forEach((dot, i) => dot.addEventListener('click', () => { void show(i); restart(); }));
   root.addEventListener('mouseenter', () => window.clearInterval(timer));
   root.addEventListener('mouseleave', restart);
   document.addEventListener('visibilitychange', () => document.hidden ? window.clearInterval(timer) : restart());
-  show(0); restart();
+  paintControls(0);
+  restart();
 })();

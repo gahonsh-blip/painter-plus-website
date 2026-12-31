@@ -1,5 +1,5 @@
 // The deploy workflow replaces this source version with the main commit SHA.
-const CACHE_NAME = 'painter-plus-v43';
+const CACHE_NAME = 'painter-plus-v44';
 const BASE_PATH = self.location.pathname.replace(/\/[^/]*$/, '/');
 const ASSETS = [
   `${BASE_PATH}`,
@@ -76,6 +76,23 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  // Images use network-first so a stale or partial browser cache cannot
+  // hide a newly available production photo. Keep a verified cached copy for offline use.
+  if (event.request.destination === 'image' && new URL(event.request.url).origin === self.location.origin) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      try {
+        const response = await fetch(event.request, { cache: 'no-cache' });
+        if (response.ok && /^image\\//i.test(response.headers.get('content-type') || '')) {
+          await cache.put(event.request, response.clone());
+        }
+        return response;
+      } catch (_) {
+        return (await cache.match(event.request)) || new Response('', { status: 503, statusText: 'Image unavailable offline' });
+      }
+    })());
+    return;
+  }
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
