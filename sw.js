@@ -1,5 +1,5 @@
 // The deploy workflow replaces this source version with the main commit SHA.
-const CACHE_NAME = 'painter-plus-v44';
+const CACHE_NAME = 'painter-plus-v45';
 const BASE_PATH = self.location.pathname.replace(/\/[^/]*$/, '/');
 const ASSETS = [
   `${BASE_PATH}`,
@@ -83,7 +83,8 @@ self.addEventListener('fetch', (event) => {
       const cache = await caches.open(CACHE_NAME);
       try {
         const response = await fetch(event.request, { cache: 'no-cache' });
-        if (response.ok && /^image\\//i.test(response.headers.get('content-type') || '')) {
+        const isImageResponse = /^image\//i.test(response.headers.get('content-type') || '');
+        if (response.ok && isImageResponse) {
           await cache.put(event.request, response.clone());
         }
         return response;

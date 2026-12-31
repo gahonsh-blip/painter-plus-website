@@ -750,7 +750,7 @@ document.addEventListener('DOMContentLoaded', () => {
     img.decoding = 'async';
     if (img.complete) {
       if (!img.naturalWidth) return Promise.resolve(false);
-      return img.decode ? img.decode().then(() => true).catch(() => true) : Promise.resolve(true);
+      return img.decode ? img.decode().then(() => true).catch(() => false) : Promise.resolve(true);
     }
     return new Promise(resolve => {
       const done = () => resolve(!!img.naturalWidth);
@@ -776,7 +776,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const ok = await ready[target];
       if (!ok) return; // keep the last known-good photo visible
       const img = images[target];
-      if (img && img.decode) await img.decode().catch(() => {});
+      if (img && img.decode) {
+        try { await img.decode(); } catch (_) { return; }
+      }
       slides.forEach((slide, i) => slide.classList.toggle('is-active', i === target));
       current = target;
       paintControls(current);
