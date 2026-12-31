@@ -41,6 +41,11 @@
     $('pp-selected-code').textContent=(window.PPSelectedBrand ? window.PPSelectedBrand+' · '+window.PPSelectedCode+' · ' : 'Digital preview · ')+current.toUpperCase();
     const params=new URLSearchParams({shade:current.slice(1),name:currentName,finish:$('pp-finish').value,brand:window.PPSelectedBrand||'',code:window.PPSelectedCode||'',light:$('pp-light-level')?.value||'0',warmth:$('pp-light-warmth')?.value||'0',depth:$('pp-colour-depth')?.value||'83',room:$('pp-room-type')?.value||''});
     $('pp-quote').href='./contact.html?'+params.toString();
+    const light = Number($('pp-light-level')?.value || 0);
+    const warmth = Number($('pp-light-warmth')?.value || 0);
+    const lightReadout=$('pp-light-level-value'); if(lightReadout) lightReadout.textContent=(light>0?'+':'')+light+'%';
+    const warmthReadout=$('pp-light-warmth-value'); if(warmthReadout) warmthReadout.textContent=(warmth>0?'+':'')+warmth;
+    const depthReadout=$('pp-colour-depth-value'); if(depthReadout) depthReadout.textContent=String($('pp-colour-depth')?.value||83)+'%';
     if (!original || !mask) return;
     const out = new ImageData(new Uint8ClampedArray(original.data), original.width, original.height);
     if (!compare) {
@@ -61,8 +66,6 @@
         }
       }
     }
-    const light = Number($('pp-light-level')?.value || 0);
-    const warmth = Number($('pp-light-warmth')?.value || 0);
     const exposure = Math.pow(2, light / 100);
     for(let p=0;p<out.data.length;p+=4){
       out.data[p]=clamp(out.data[p]*exposure+warmth*0.48,0,255);
@@ -71,9 +74,6 @@
     }
     canvas.width=original.width; canvas.height=original.height;
     ctx.putImageData(compare ? original : out,0,0);
-    const lightReadout=$('pp-light-level-value'); if(lightReadout) lightReadout.textContent=(light>0?'+':'')+light+'%';
-    const warmthReadout=$('pp-light-warmth-value'); if(warmthReadout) warmthReadout.textContent=(warmth>0?'+':'')+warmth;
-    const depthReadout=$('pp-colour-depth-value'); if(depthReadout) depthReadout.textContent=String($('pp-colour-depth')?.value||83)+'%';
     $('pp-download').disabled=false;
   }
   function selectRegion(x,y) {
