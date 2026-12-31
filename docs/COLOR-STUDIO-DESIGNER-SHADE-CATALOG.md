@@ -25,7 +25,7 @@ Official references:
 - Brand filter for Asian Paints, Berger, Dulux, Indigo and Nerolac.
 - Search by shade name, official shade code, brand or HEX.
 - Colour-family filtering.
-- A starter dataset of more than 70 named shade references taken from the above public brand resources.
+- A starter dataset of 110 named shade references taken from the above public brand resources.
 - Eight quick designer combination directions: warm modern, sage calm, blue serenity, earth & clay, classic exterior, soft luxury, kids playful and modern contrast.
 - Copyable selected shade details and brand/code in the quote URL.
 - Source metadata kept in the client-side shade dataset.
