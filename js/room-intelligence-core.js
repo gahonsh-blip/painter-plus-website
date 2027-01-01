@@ -1,0 +1,7 @@
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.PPRoomMath=api;})(typeof window!=='undefined'?window:null,function(){
+'use strict';
+function count(mask){if(!mask)return 0;let n=0;for(let i=0;i<mask.length;i++)if(mask[i]>127)n++;return n;}
+function estimate(wallPixels,doorPixels,windowPixels,opts){const o=opts||{},doorWidth=Number(o.doorWidth)||3,doorHeight=Number(o.doorHeight)||7,doorSqft=doorWidth*doorHeight;if(!(wallPixels>0)||!(doorPixels>0))return{valid:false,reason:'reference-door-required',wallSqft:0,doorSqft:0,windowSqft:0,totalPaintableSqft:0};const scale=doorSqft/doorPixels,wallSqft=wallPixels*scale,windowSqft=Math.max(0,Number(windowPixels)||0)*scale;return{valid:true,method:'standard-door-reference',doorWidth,doorHeight,doorSqft,wallSqft,windowSqft,totalPaintableSqft:wallSqft,grossWallSqft:wallSqft+doorSqft+windowSqft,referencePixelCount:doorPixels,scaleSqftPerPixel:scale,confidence:'approximate',warning:'Estimated from a presumed 3 × 7 ft door on the same wall plane. Confirm the door size and site dimensions before ordering paint.'};}
+function litres(area,coats,coverage,wastage){const a=Math.max(0,Number(area)||0),c=Math.max(1,Number(coats)||2),v=Math.max(1,Number(coverage)||110),w=wastage===undefined?.1:Math.max(0,Number(wastage)||0);return a*c/v*(1+w);}
+return{count,estimate,litres};
+});

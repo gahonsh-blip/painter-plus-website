@@ -172,6 +172,7 @@
 
 
     // ---- 9. A real browser-generated image imports through the file input ----
+    check(!!$('pp-ai-project') && !!$('pp-ai-confirm-door') && !!$('pp-ai-records'), 'AI measurement, reference confirmation and serial record UI are present');
     try {
       // Use a deterministic embedded PNG fixture. HTMLCanvasElement.toBlob()
       // may never invoke its callback under Chromium's virtual-time budget.
@@ -180,20 +181,21 @@
       const blob = new Blob([bytes], { type: 'image/png' });
       if (blob.size > 0) {
         const file = new File([blob], 'color-studio-selftest.png', { type: 'image/png' });
+        window.__PP_ROOM_AI_TEST_MODE = true; // Keep CI deterministic; model download is tested manually on the live page.
         const input = $('pp-room-upload');
         Object.defineProperty(input, 'files', { configurable: true, value: [file] });
         input.dispatchEvent(new Event('change', { bubbles: true }));
         for (let i = 0; i < 30 && !(window.PPPhotoColourLab && window.PPPhotoColourLab.getState().loaded); i++) await sleep(50);
         check(window.PPPhotoColourLab.getState().loaded, 'browser-generated PNG imports and initializes the photo editor');
-        const saveRoom = $('pp-save-room');
-        check(!!saveRoom, 'whole-home Save room control is present');
+        const saveRoom = $('pp-ai-save');
+        check(!!saveRoom, 'smart AI room save control is present');
         if (saveRoom) {
-          check(saveRoom.disabled, 'Save room stays disabled until a wall area is selected');
+          check(saveRoom.disabled, 'measured save remains disabled until AI detects and confirms a real-world reference');
           window.PPPhotoColourLab.selectRegion(0, 0);
-          check(window.PPPhotoColourLab.getState().selectedPixels > 0, 'even a one-pixel photo can produce a wall selection');
-          check(!saveRoom.disabled, 'Save room enables immediately after wall selection');
-          $('pp-clear').click();
-          check(saveRoom.disabled, 'Save room disables again after clearing the paint selection');
+          check(window.PPPhotoColourLab.getState().selectedPixels > 0, 'one-pixel image still supports assisted wall selection');
+          check(saveRoom.disabled, 'manual pixel selection cannot fabricate square feet without a confirmed scale');
+          window.PPPhotoColourLab.clearSelection();
+          check(window.PPPhotoColourLab.getState().selectedPixels === 0, 'clear selection resets the paint mask');
         }
       } else {
         check(false, 'browser could not create the PNG import test fixture');
