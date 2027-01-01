@@ -82,21 +82,16 @@
                 <div class="pp-range-captions"><span>Soft / light</span><span>Deep / rich</span></div>
                 <p>Screen simulation only. Actual light depends on window direction, bulbs, wall texture and time of day.</p>
               </section>
-              <section class="pp-project-save" id="pp-project-save" aria-labelledby="pp-project-title">
-                <div class="pp-control-heading"><div><span>WHOLE-HOME PROJECT RECORD</span><h3 id="pp-project-title">Save this painted area</h3></div><span>💾</span></div>
-                <p>Apply colour to a wall, then save the finished preview and its details. Repeat for every room and exterior area.</p>
-                <div class="pp-project-fields">
-                  <label>Client / project name<input id="pp-project-name" type="text" placeholder="e.g. Sharma Residence"></label>
-                  <label>Room / exact location<input id="pp-save-location" type="text" placeholder="e.g. First floor · Master bedroom · North wall"></label>
-                  <label>Area type<select id="pp-save-kind"><option>Interior wall</option><option>Ceiling</option><option>Exterior wall</option><option>Boundary wall</option><option>Gate / metal</option><option>Door / woodwork</option><option>Other</option></select></label>
-                  <label>Width (ft)<input id="pp-save-width" type="number" min="0" step="0.1"></label><label>Height (ft)<input id="pp-save-height" type="number" min="0" step="0.1"></label>
-                  <label>Paint company<select id="pp-save-brand"><option>Not selected</option><option>Asian Paints</option><option>Berger</option><option>Dulux</option><option>Indigo Paints</option><option>Nerolac</option><option>Birla Opus</option><option>JSW Paints</option><option>Other / to confirm</option></select></label>
-                  <label>Coats<select id="pp-save-coats"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
-                  <label>Coverage (ft² per litre per coat)<input id="pp-save-coverage" type="number" min="1" value="110"></label>
-                  <label>Notes / shade confirmation<input id="pp-save-notes" type="text" placeholder="Optional site notes"></label>
-                </div>
-                <div class="pp-project-actions"><button class="pp-primary-button" id="pp-save-room" type="button" disabled>💾 Save this painted room</button><button class="pp-secondary-button" id="pp-print-project" type="button">Print whole-home A4 report</button><button class="pp-secondary-button" id="pp-export-project" type="button">Export project backup</button></div>
-                <p class="pp-project-status" id="pp-project-status" aria-live="polite">Select a wall and apply a colour before saving. Records stay in this browser.</p><div id="pp-saved-rooms" class="pp-saved-rooms"></div>
+              <section class="pp-ai-project" id="pp-ai-project" aria-labelledby="pp-ai-project-title">
+                <div class="pp-control-heading"><div><span>SMART ROOM RECORD · AUTOMATIC MEASUREMENT</span><h3 id="pp-ai-project-title">Room measurement &amp; paint report</h3></div><span>✦</span></div>
+                <p>AI identifies walls, doors, windows, floor, ceiling and furniture. Paint is applied only to detected wall pixels. Save each photo as a numbered room record.</p>
+                <label class="pp-ai-project-name" for="pp-ai-project-name">Client / project name</label>
+                <input id="pp-ai-project-name" type="text" maxlength="90" placeholder="e.g. Sharma Residence">
+                <div class="pp-ai-measure-card" id="pp-ai-measure-card" aria-live="polite"><strong>Measurement status</strong><span id="pp-ai-measure-summary">Upload a room photo to start automatic analysis.</span></div>
+                <div class="pp-ai-actions"><button class="pp-primary-button" id="pp-ai-save" type="button" disabled>Save room record</button><button class="pp-secondary-button" id="pp-ai-new-photo" type="button">＋ New photo</button><button class="pp-secondary-button" id="pp-ai-print" type="button">Print room report</button><button class="pp-secondary-button" id="pp-ai-export" type="button">Export backup</button></div>
+                <p class="pp-project-status" id="pp-ai-project-status" aria-live="polite">AI analysis starts after photo selection. Measurements are labelled with their confidence and reference assumptions.</p>
+                <div class="pp-ai-records-heading"><h4>Saved room records</h4><span id="pp-ai-record-count">0 records</span></div>
+                <div id="pp-ai-records" class="pp-ai-records"></div>
               </section>
             </div>
             <aside class="pp-colour-panel">
@@ -570,7 +565,7 @@
     <script src="./js/color-studio.js" defer></script>
     <script src="./js/brand-shade-catalog.js" defer></script>
     <script src="./js/designer-room-combinations.js" defer></script>
-    <script src="./js/color-studio-pro.js" defer></script>
+    <script src="./js/color-studio-pro.js" defer></script>\n    <script src="./js/room-intelligence-core.js" defer></script>\n    <script type="module" src="./js/room-intelligence.js"></script>
     <script src="./js/script.js" defer></script>
   <script defer src="./js/smart-bot.js"></script>
 </body>
