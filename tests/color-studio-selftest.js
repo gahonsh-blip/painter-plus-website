@@ -189,7 +189,7 @@
         Object.defineProperty(input, 'files', { configurable: true, value: [file] });
         input.dispatchEvent(new Event('change', { bubbles: true }));
         for (let i = 0; i < 30 && !(window.PPPhotoColourLab && window.PPPhotoColourLab.getState().loaded); i++) await sleep(50);
-        check(window.PPPhotoColourLab.getState().loaded, 'browser-generated PNG imports and initializes the photo editor');
+        check(window.PPPhotoColourLab.getState().loaded, 'browser-generated PNG imports and initializes the photo editor · '+($('pp-photo-status')?.textContent||'no status'));
         const saveRoom = $('pp-ai-save');
         check(!!saveRoom, 'smart AI room save control is present');
         if (saveRoom) {
