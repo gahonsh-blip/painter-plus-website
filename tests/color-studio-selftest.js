@@ -191,7 +191,8 @@
     } catch (e) {
       check(false, 'photo import regression test threw: ' + e.message);
     }
-\n    // ---- 7. The stage is still painted ----
+
+    // ---- 7. The stage is still painted ----
     const painted = Array.from(document.querySelectorAll('.scene.active .paint-surface'))
       .filter((el) => /^rgb/.test(getComputedStyle(el).backgroundColor || ''));
     check(painted.length > 0, 'the active scene still paints its surfaces');
