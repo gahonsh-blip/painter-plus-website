@@ -181,7 +181,8 @@
       const blob = new Blob([bytes], { type: 'image/png' });
       if (blob.size > 0) {
         const file = new File([blob], 'color-studio-selftest.png', { type: 'image/png' });
-        window.__PP_ROOM_AI_TEST_MODE = true; // Keep CI deterministic; model download is tested manually on the live page.\n        const input = $('pp-room-upload');
+        window.__PP_ROOM_AI_TEST_MODE = true; // Keep CI deterministic; model download is tested manually on the live page.
+        const input = $('pp-room-upload');
         Object.defineProperty(input, 'files', { configurable: true, value: [file] });
         input.dispatchEvent(new Event('change', { bubbles: true }));
         for (let i = 0; i < 30 && !(window.PPPhotoColourLab && window.PPPhotoColourLab.getState().loaded); i++) await sleep(50);
