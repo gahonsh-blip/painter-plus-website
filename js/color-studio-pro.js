@@ -82,7 +82,7 @@
     const base=[data[start],data[start+1],data[start+2]], tol=Number(tolerance.value), tol2=tol*tol*3;
     const seen=new Uint8Array(w*h), stack=[y*w+x], picked=[];
     seen[y*w+x]=1;
-    const limit=Math.min(w*h,Math.floor(w*h*0.72));
+    const limit=Math.min(w*h,Math.max(1,Math.floor(w*h*0.72)));
     while(stack.length && picked.length<limit) {
       const idx=stack.pop(), p=idx*4;
       const dr=data[p]-base[0],dg=data[p+1]-base[1],db=data[p+2]-base[2];
@@ -97,6 +97,7 @@
     pushHistory();
     for(const i of picked) mask[i]=255;
     render();
+    syncSaveButton();
     status.textContent=picked.length.toLocaleString()+' pixels selected · brush to refine';
   }
   function brush(x,y,erase) {
@@ -200,13 +201,13 @@
     if (file) loadFile(file);
   });
   document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>{tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>{x.classList.toggle('is-active',x===b);x.setAttribute('aria-pressed',String(x===b));});}));
-  canvas.addEventListener('pointerdown',e=>{if(!original)return;const p=point(e);if(tool==='select'){selectRegion(p.x,p.y);return;}pushHistory();drawing=true;lastPoint=p;canvas.setPointerCapture(e.pointerId);brush(p.x,p.y,tool==='erase');render();});
-  canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=point(e);drawStroke(lastPoint,p,tool==='erase');lastPoint=p;render();});
-  canvas.addEventListener('pointerup',()=>{drawing=false;lastPoint=null;});
-  canvas.addEventListener('pointercancel',()=>{drawing=false;lastPoint=null;});
+  canvas.addEventListener('pointerdown',e=>{if(!original)return;const p=point(e);if(tool==='select'){selectRegion(p.x,p.y);return;}pushHistory();drawing=true;lastPoint=p;canvas.setPointerCapture(e.pointerId);brush(p.x,p.y,tool==='erase');render();syncSaveButton();});
+  canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=point(e);drawStroke(lastPoint,p,tool==='erase');lastPoint=p;render();syncSaveButton();});
+  canvas.addEventListener('pointerup',()=>{drawing=false;lastPoint=null;syncSaveButton();});
+  canvas.addEventListener('pointercancel',()=>{drawing=false;lastPoint=null;syncSaveButton();});
   $('pp-tolerance').addEventListener('input',e=>$('pp-tolerance-value').textContent=e.target.value);
   $('pp-brush').addEventListener('input',e=>$('pp-brush-value').textContent=e.target.value+' px');
-  $('pp-undo').addEventListener('click',()=>{if(!history.length)return;mask=history.pop();$('pp-undo').disabled=!history.length;compare=false;render();});
+  $('pp-undo').addEventListener('click',()=>{if(!history.length)return;mask=history.pop();$('pp-undo').disabled=!history.length;compare=false;render();syncSaveButton();});
   $('pp-clear').addEventListener('click',()=>{if(!mask)return;pushHistory();mask.fill(0);compare=false;render();syncSaveButton();status.textContent='Paint cleared · select another wall';});
   $('pp-compare').addEventListener('click',()=>{if(!original)return;compare=!compare;$('pp-compare').textContent=compare?'Show painted preview':'Show original';render();});
   $('pp-download').addEventListener('click',()=>{if(!original)return;const was=compare;compare=false;render();const a=document.createElement('a');a.download='painter-plus-colour-preview.jpg';a.href=canvas.toDataURL('image/jpeg',0.92);a.click();compare=was;render();});
