@@ -30,3 +30,9 @@ Project data and uploaded room photos are stored in the current browser's localS
 - One photo per room; browser storage limits apply.
 - Brand selector is a record field, not a validated live catalogue integration.
 - No cloud account, multi-device sync, painter dispatch, quote approval or server-side project archive.
+
+
+## Saved room records
+Each room has a Save this room action. It appends a snapshot of the room name, type, uploaded original photo, selected four colour values, paint company, dimensions, coats and estimate to the project record. Saved snapshots are included in the print/PDF report and JSON backup so a client can review the selections later. Editing the live room afterwards does not rewrite an earlier saved snapshot.
+
+Important: the saved photo in this iteration is the uploaded original photo, accompanied by the saved colour swatches and HEX values. It is not yet a pixel-recoloured photograph. To avoid misleading clients, do not label it as a completed photo colour simulation. Integrating the existing Color Studio assisted wall-selection canvas and storing its rendered before/after output is a separate next implementation step; a user must mark the wall region and inspect the mask because automatic wall segmentation can be imperfect.
