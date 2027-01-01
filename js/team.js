@@ -233,18 +233,93 @@
     });
   }
 
-  // Verified historical Painter Plus wage records identify these six painters.
-  // Keep unverified profile claims blank; the Head can complete profiles later.
-  function sampleCrew() {
-    return [
-      'Vikash', 'Sunil', 'Rupesh', 'Mahadev', 'Bahadur', 'Gurucharan'
-    ].map((name, index) => Object.assign(blankMember('painter'), {
-      id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+  // Verified Painter Plus crew. Locality is part of the display name where
+  // needed to distinguish people with the same name; the legacy Sunil id is
+  // deliberately retained so old work-log and gallery credits keep resolving.
+  const UBL_ADDRESS = 'Upar Balalong, Arki, Khunti, Jharkhand – 835225';
+  const HBL_ADDRESS = 'Heth Balalong, Arki, Khunti, Jharkhand – 835225';
+
+  function crewMember(id, name, address, order) {
+    const locality = address.indexOf('Heth Balalong') === 0 ? 'Heth Balalong' : 'Upar Balalong';
+    return Object.assign(blankMember('painter'), {
+      id: id,
       name: name,
       role: 'painter',
       title: 'Painter',
-      order: index + 1
-    }));
+      address: address,
+      serviceAreas: locality + ', Arki, Khunti, Jharkhand',
+      order: order
+    });
+  }
+
+  function sampleCrew() {
+    return [
+      crewMember('vikash', 'Vikash', UBL_ADDRESS, 1),
+      crewMember('sunil', 'Sunil UBL', UBL_ADDRESS, 2),
+      crewMember('rupesh', 'Rupesh', UBL_ADDRESS, 3),
+      crewMember('mahadev', 'Mahadev', UBL_ADDRESS, 4),
+      crewMember('bahadur', 'Bahadur', UBL_ADDRESS, 5),
+      crewMember('gurucharan', 'Gurucharan', UBL_ADDRESS, 6),
+      crewMember('sunil-hbl', 'Sunil HBL', HBL_ADDRESS, 7),
+      crewMember('jaddu-hbl', 'Jaddu HBL', HBL_ADDRESS, 8),
+      crewMember('abhishek-hbl', 'Abhishek HBL', HBL_ADDRESS, 9)
+    ];
+  }
+
+  // Apply the roster update to browsers that already have a saved roster.
+  // Preserve existing member ids, profile content, work-log references and
+  // gallery keys. Only the old Sunil's display name/address are corrected.
+  function migrateCrewLocations(source) {
+    const members = source.map(cleanMember);
+    let changed = false;
+    const hblIds = ['sunil-hbl', 'jaddu-hbl', 'abhishek-hbl'];
+
+    members.forEach((m) => {
+      if (m.role === 'painter' && hblIds.indexOf(m.id) === -1 && m.address !== UBL_ADDRESS) {
+        m.address = UBL_ADDRESS;
+        if (!m.serviceAreas) m.serviceAreas = 'Upar Balalong, Arki, Khunti, Jharkhand';
+        changed = true;
+      }
+    });
+
+    let oldSunil = members.find((m) => m.id === 'sunil') ||
+      members.find((m) => m.role === 'painter' && String(m.name).trim().toLowerCase() === 'sunil');
+    if (!oldSunil) {
+      oldSunil = crewMember('sunil', 'Sunil UBL', UBL_ADDRESS, 2);
+      members.push(oldSunil);
+      changed = true;
+    } else {
+      if (oldSunil.name !== 'Sunil UBL') { oldSunil.name = 'Sunil UBL'; changed = true; }
+      if (oldSunil.address !== UBL_ADDRESS) { oldSunil.address = UBL_ADDRESS; changed = true; }
+      if (!oldSunil.serviceAreas) { oldSunil.serviceAreas = 'Upar Balalong, Arki, Khunti, Jharkhand'; changed = true; }
+    }
+
+    const additions = [
+      ['sunil-hbl', 'Sunil HBL', 'Sunil HBL', 7],
+      ['jaddu-hbl', 'Jaddu HBL', 'Jaddu', 8],
+      ['abhishek-hbl', 'Abhishek HBL', 'Abhishek', 9]
+    ];
+    additions.forEach(([id, name, legacyName, order]) => {
+      let member = members.find((m) => m.id === id);
+      if (!member && legacyName !== name) {
+        member = members.find((m) => m.role === 'painter' &&
+          String(m.name).trim().toLowerCase() === legacyName.toLowerCase());
+      }
+      if (!member) {
+        members.push(crewMember(id, name, HBL_ADDRESS, order));
+        changed = true;
+        return;
+      }
+      if (member.name !== name) { member.name = name; changed = true; }
+      if (member.address !== HBL_ADDRESS) { member.address = HBL_ADDRESS; changed = true; }
+      if (!member.serviceAreas) { member.serviceAreas = 'Heth Balalong, Arki, Khunti, Jharkhand'; changed = true; }
+    });
+
+    if (changed) {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(members)); }
+      catch { /* Keep the corrected in-memory roster if storage is unavailable. */ }
+    }
+    return members;
   }
 
   // Escapes text AND the quote characters, so it is safe in both text nodes
@@ -314,7 +389,7 @@
     // at all: every public team/profile page would render nothing. Seed the
     // defaults just as a first visit does.
     if (!valid.length) return seedRoster();
-    return valid;
+    return migrateCrewLocations(valid);
   }
 
   function write(members) {
