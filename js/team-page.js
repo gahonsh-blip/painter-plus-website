@@ -106,6 +106,7 @@
       '<h3>' + T.esc(m.name) + '</h3>' +
       rating +
       (m.title ? '<p class="tm-title-line">' + T.esc(m.title) + '</p>' : '') +
+      (m.address ? '<p class="tm-title-line tm-location">📍 ' + T.esc(String(m.address).split(',')[0]) + '</p>' : '') +
       (m.tagline ? '<p class="tm-tagline">' + T.esc(m.tagline) + '</p>' : '') +
       skillRow +
       stats +
