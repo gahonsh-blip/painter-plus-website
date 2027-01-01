@@ -15,7 +15,7 @@
 set -u
 PORT="${1:-8170}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-cd "$ROOT" || exit 1
+cd "$ROOT" || exit 1\n\nnode tests/room-intelligence.test.js\nnode --check js/room-intelligence-core.js\nnode --input-type=module --check < js/room-intelligence.js
 
 CHROME="$(command -v chromium || command -v chromium-browser || command -v google-chrome || true)"
 if [ -z "$CHROME" ]; then
