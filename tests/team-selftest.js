@@ -75,7 +75,7 @@
     check(!!G, 'PPGallery is loaded on the team page');
 
     const cards = document.querySelectorAll('#tmGrid .tm-card');
-    check(cards.length === 3, 'all three members render (got ' + cards.length + ')');
+    check(cards.length === 7, 'the original three plus four locality-labelled crew profiles render (got ' + cards.length + ')');
 
     const byName = {};
     cards.forEach((c) => { byName[c.querySelector('h3').textContent.trim()] = c.textContent.replace(/\s+/g, ' '); });
@@ -90,6 +90,19 @@
     const suresh = byName['Suresh Mahto'] || '';
     check(suresh.indexOf('yrs') === -1 && suresh.indexOf('sq ft') === -1,
       'a member with no data shows no invented figures');
+
+    const T = window.PPTeam;
+    check(T.get('sunil').name === 'Sunil UBL' && T.get('sunil').address.indexOf('Upar Balalong') === 0,
+      'the legacy Sunil keeps his id and is labelled Sunil UBL at Upar Balalong');
+    check(T.get('sunil-hbl').name === 'Sunil HBL' && T.get('sunil-hbl').address.indexOf('Heth Balalong') === 0,
+      'the new Sunil HBL profile has the Heth Balalong address');
+    check(T.get('jaddu-hbl').name === 'Jaddu HBL' && T.get('jaddu-hbl').address.indexOf('Heth Balalong') === 0,
+      'Jaddu HBL profile is created with the Heth Balalong address');
+    check(T.get('abhishek-hbl').name === 'Abhishek HBL' && T.get('abhishek-hbl').address.indexOf('Heth Balalong') === 0,
+      'Abhishek HBL profile is created with the Heth Balalong address');
+    check((byName['Sunil UBL'] || '').indexOf('Upar Balalong') !== -1 &&
+      (byName['Sunil HBL'] || '').indexOf('Heth Balalong') !== -1,
+      'the public team cards visibly distinguish the two Sunils by locality');
 
     // The derived row must match the engine, not a separate calculation.
     const r = G.workRecord('ramesh-kumar');
