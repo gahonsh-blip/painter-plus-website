@@ -63,7 +63,10 @@
     navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister())).catch(() => {});
   }
 
+  let finished = false;
   function finish() {
+    if (finished) return;
+    finished = true;
     const pre = document.createElement('pre');
     pre.id = 'reviews-selftest';
     pre.style.cssText = 'white-space:pre-wrap;background:#0b1b33;color:#e2e8f0;padding:18px;margin:30px auto;max-width:900px;border-radius:12px;font-size:13px;line-height:1.6';
@@ -74,6 +77,7 @@
 
   const params = new URLSearchParams(location.search);
   const MEMBER = params.get('id') || 'ramesh-kumar';   // the painter being viewed
+  const panel = $('ppReviews');
   const R = window.PPReviews;
   const A = window.PPAuth;
   const T = window.PPTeam;
@@ -100,7 +104,6 @@
     await sleep(60);
 
     // ---- anonymous view ------------------------------------------
-    const panel = $('ppReviews');
     check(!!panel, 'the profile page carries the reviews panel');
     check(panel && panel.textContent.indexOf('Sign in') !== -1, 'an anonymous visitor is told to sign in, not given a form');
     check(panel && !panel.querySelector('.rv-star-input'), 'an anonymous visitor sees no star form');
@@ -142,7 +145,9 @@
     const form = panel.querySelector('[data-rv-form]');
     check(!!form, 'the form is present');
     // Pick 5 stars and submit.
-    const star5 = form.querySelector('.rv-star-input[value="5"]');
+    const star5 = form && form.querySelector('.rv-star-input[value="5"]');
+    check(!!star5, 'five-star option exists');
+    if (!star5) { finish(); return; }
     star5.checked = true;
     const textBox = form.querySelector('.rv-text');
     if (textBox) textBox.value = 'Excellent finish, very professional.';
@@ -155,8 +160,10 @@
     check(txt('ppRating').indexOf('5.0') !== -1, 'the hero badge shows the new average');
 
     // ---- one review per account: editing does not add a row ------
-    const star3 = panel.querySelector('.rv-star-input[value="3"]');
-    const form2 = panel.querySelector('[data-rv-form]');
+    const star3 = panel && panel.querySelector('.rv-star-input[value="3"]');
+    const form2 = panel && panel.querySelector('[data-rv-form]');
+    check(!!star3 && !!form2, 'edit review form and three-star option remain available');
+    if (!star3 || !form2) { finish(); return; }
     star3.checked = true;
     form2.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
     await sleep(60);
@@ -211,6 +218,12 @@
     finish();
   }
 
-  if (document.readyState === 'complete') run();
-  else window.addEventListener('load', run);
+  function start() {
+    Promise.resolve().then(run).catch((e) => {
+      fail('harness threw: ' + (e && (e.stack || e.message) || e));
+      finish();
+    });
+  }
+  if (document.readyState === 'complete') start();
+  else window.addEventListener('load', start, { once: true });
 })();

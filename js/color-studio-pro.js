@@ -22,6 +22,7 @@
   ];
   const palette = starterPalette.concat((window.PPBrandShades || []).map(s => [s.name,s.hex,s.family,s.brand,s.code]));
   let selectedBrand = 'all';
+  let selectedCombo = null;
   let image = null, original = null, mask = null, current = '#D9D3C6', currentName = 'Sandstone', family = 'all', tool = 'select', compare = false, history = [], drawing = false, lastPoint = null;
   const maxSide = 1500;
   const safeHex = (v) => /^#[0-9a-f]{6}$/i.test(v);
@@ -38,25 +39,38 @@
     $('pp-selected-hex').textContent=current.toUpperCase();
     $('pp-selected-name').textContent=currentName;
     $('pp-selected-code').textContent=(window.PPSelectedBrand ? window.PPSelectedBrand+' · '+window.PPSelectedCode+' · ' : 'Digital preview · ')+current.toUpperCase();
-    const params=new URLSearchParams({shade:current.slice(1),name:currentName,finish:$('pp-finish').value,brand:window.PPSelectedBrand||'',code:window.PPSelectedCode||''});
+    const params=new URLSearchParams({shade:current.slice(1),name:currentName,finish:$('pp-finish').value,brand:window.PPSelectedBrand||'',code:window.PPSelectedCode||'',light:$('pp-light-level')?.value||'0',warmth:$('pp-light-warmth')?.value||'0',depth:$('pp-colour-depth')?.value||'83',room:$('pp-room-type')?.value||''});
     $('pp-quote').href='./contact.html?'+params.toString();
+    const light = Number($('pp-light-level')?.value || 0);
+    const warmth = Number($('pp-light-warmth')?.value || 0);
+    const lightReadout=$('pp-light-level-value'); if(lightReadout) lightReadout.textContent=(light>0?'+':'')+light+'%';
+    const warmthReadout=$('pp-light-warmth-value'); if(warmthReadout) warmthReadout.textContent=(warmth>0?'+':'')+warmth;
+    const depthReadout=$('pp-colour-depth-value'); if(depthReadout) depthReadout.textContent=String($('pp-colour-depth')?.value||83)+'%';
     if (!original || !mask) return;
     const out = new ImageData(new Uint8ClampedArray(original.data), original.width, original.height);
     if (!compare) {
       const rgb = hexRgb(current);
       const finish = $('pp-finish').value;
       const sheen = finish === 'gloss' ? 0.24 : finish === 'satin' ? 0.13 : finish === 'eggshell' ? 0.07 : 0.025;
+      const depth = Number($('pp-colour-depth')?.value || 83) / 100;
       for (let i=0;i<mask.length;i++) {
         const a = mask[i] / 255;
         if (!a) continue;
         const p=i*4, lum=(original.data[p]*0.2126+original.data[p+1]*0.7152+original.data[p+2]*0.0722)/255;
         const shade=0.58+lum*0.62;
+        const paintAlpha = a * depth;
         const gloss = sheen * Math.max(0, lum-0.62);
         for(let c=0;c<3;c++) {
           const pigment=clamp(rgb[c]*shade+255*gloss,0,255);
-          out.data[p+c]=Math.round(original.data[p+c]*(1-a*0.83)+pigment*(a*0.83));
+          out.data[p+c]=Math.round(original.data[p+c]*(1-paintAlpha*0.83)+pigment*(paintAlpha*0.83));
         }
       }
+    }
+    const exposure = Math.pow(2, light / 100);
+    for(let p=0;p<out.data.length;p+=4){
+      out.data[p]=clamp(out.data[p]*exposure+warmth*0.48,0,255);
+      out.data[p+1]=clamp(out.data[p+1]*exposure+warmth*0.08,0,255);
+      out.data[p+2]=clamp(out.data[p+2]*exposure-warmth*0.42,0,255);
     }
     canvas.width=original.width; canvas.height=original.height;
     ctx.putImageData(compare ? original : out,0,0);
@@ -101,7 +115,7 @@
   }
   async function loadFile(file) {
     if (!file) return;
-    if (!/^image\\/(jpeg|png|webp)$/i.test(file.type || '')) {
+    if (!/^image\/(jpeg|png|webp)$/i.test(file.type || '')) {
       status.textContent = 'Unsupported file. Choose a JPG, PNG or WebP photo.';
       return;
     }
@@ -200,6 +214,44 @@
   if(comboGrid) comboGrid.addEventListener('click',e=>{const b=e.target.closest('[data-hex]');if(!b)return;current=b.dataset.hex;currentName=b.dataset.name;window.PPSelectedBrand='';window.PPSelectedCode='';compare=false;renderPalette();render();});
   const copyCode=$('pp-copy-shade');
   if(copyCode) copyCode.addEventListener('click',async()=>{const text=[currentName,window.PPSelectedBrand,window.PPSelectedCode,current.toUpperCase()].filter(Boolean).join(' · ');try{await navigator.clipboard.writeText(text);status.textContent='Shade details copied';}catch(_){status.textContent=text;}});
+  // Master lighting and pigment controls: approximate on-screen simulation only.
+  ['pp-light-level','pp-light-warmth','pp-colour-depth'].forEach(id=>{
+    const el=$(id); if(el) el.addEventListener('input',()=>{compare=false;render();});
+  });
+  const roomSelect=$('pp-room-type'), comboList=$('pp-room-combos'), masterButton=$('pp-master-match');
+  function renderRoomCombos(){
+    if(!comboList||!roomSelect)return;
+    const room=roomSelect.value;
+    const items=(window.PPDesignerCombos||[]).filter(c=>room==='all'||c.room===room);
+    comboList.innerHTML=items.map((c,i)=>'<article class="pp-room-combo-card"><div class="pp-room-combo-title"><strong>'+c.title+'</strong><small>'+((window.PPDesignerRoomLabels||{})[c.room]||c.room)+' · '+c.type+'</small></div><div class="pp-room-combo-swatches">'+c.colors.map(col=>'<button type="button" class="pp-room-swatch" data-hex="'+col.hex+'" data-role="'+col.role+'" title="'+col.role+': '+col.hex+'" style="background:'+col.hex+'"><span>'+col.role+'</span></button>').join('')+'</div></article>').join('');
+  }
+  if(roomSelect) roomSelect.addEventListener('change',renderRoomCombos);
+  if(comboList) comboList.addEventListener('click',e=>{
+    const b=e.target.closest('[data-hex]');if(!b)return;
+    current=b.dataset.hex;currentName=b.dataset.role+' · Designer palette';
+    window.PPSelectedBrand='';window.PPSelectedCode='';compare=false;renderPalette();render();
+    status.textContent='Selected '+b.dataset.role+' colour from designer combination';
+  });
+  if(masterButton) masterButton.addEventListener('click',()=>{
+    const room=roomSelect?roomSelect.value:'all';
+    const options=(window.PPDesignerCombos||[]).filter(c=>room==='all'||c.room===room);
+    if(!options.length)return;
+    const light=Number($('pp-light-level')?.value||0);
+    const warmth=Number($('pp-light-warmth')?.value||0);
+    // Prefer a room-appropriate balanced palette; dim rooms get a lighter base.
+    const chosen=options.find(c=>c.type===(room==='facade'||room==='trim'||room==='gate'||room==='verandah'?'exterior':'interior'))||options[0];
+    const base=chosen.colors.find(c=>/body|wall/i.test(c.role))||chosen.colors[0];
+    selectedCombo=chosen;
+    current=base.hex;currentName=base.role+' · '+chosen.title;
+    window.PPSelectedBrand='Painter Plus Designer';window.PPSelectedCode=chosen.room.toUpperCase();
+    if(light< -10){$('pp-light-level').value=-5;}
+    if(light>35){$('pp-colour-depth').value=75;}
+    if(warmth>12 && $('pp-light-warmth').value>12){$('pp-light-warmth').value=10;}
+    renderRoomCombos();renderPalette();render();
+    const label=$('pp-master-result');if(label)label.textContent=chosen.title+' · '+chosen.colors.map(c=>c.role+': '+c.hex).join(' | ');
+    status.textContent='Master match applied · '+chosen.title;
+  });
+  renderRoomCombos();
   renderPalette();
-  window.PPPhotoColourLab={getState:()=>({loaded:!!original,selectedPixels:mask?mask.reduce((n,v)=>n+(v>0),0):0,shade:current,tool}),selectRegion,render};
+  window.PPPhotoColourLab={getState:()=>({loaded:!!original,selectedPixels:mask?mask.reduce((n,v)=>n+(v>0),0):0,shade:current,tool,light:Number($('pp-light-level')?.value||0),warmth:Number($('pp-light-warmth')?.value||0),depth:Number($('pp-colour-depth')?.value||83),room:$('pp-room-type')?.value||'',combos:(window.PPDesignerCombos||[]).length}),selectRegion,render,renderRoomCombos};
 })();

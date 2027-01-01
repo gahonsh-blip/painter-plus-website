@@ -50,3 +50,19 @@ Official references:
 - Confirm combination cards show three selectable swatches.
 - Run existing Color Studio browser self-test and complete GitHub Actions before declaring CI green.
 - Verify production page and script after deployment.
+
+
+## Lighting simulation and Master Match update
+
+- Added room light intensity control (-45% dim to +55% bright) and a warm/cool temperature slider.
+- Added paint colour depth / pigment strength control (35–100%).
+- Lighting adjustments are applied to the uploaded image preview in-browser; warmth shifts the RGB balance and intensity adjusts exposure. Paint depth adjusts overlay strength.
+- Added a Master Match Controller with 14 room/surface choices.
+- Added 24 curated four-role palettes covering living rooms, bedrooms, kitchens, bathrooms, kids rooms, study, dining, prayer rooms, balconies, exterior facades, trims, gates, boundary walls, verandahs and woodwork.
+- Each palette includes named role swatches (body, feature, trim, ceiling, plinth, gate or woodwork as appropriate). Tapping a swatch selects it for the photo preview.
+- The Master Match action chooses a coordinated room palette and applies its main wall/body shade; individual swatches can then be auditioned on the selected photo region.
+- Lighting is a visual approximation, not a physically calibrated lighting renderer. Actual appearance depends on the room's window orientation, weather, bulb type/CRI, wall finish and camera exposure. Test real paint samples in the room.
+
+## Catalogue scale and limitations
+
+The official brand sources publish very large, changing catalogues. Asian Paints describes a catalogue of about 2,200 wall shades and separates room, exterior body and exterior trim use cases. This project currently integrates a curated starter set of 110 branded shade/code references plus Painter Plus designer palette recipes. It does not yet contain every current shade SKU from all five manufacturers. Do not invent or infer manufacturer codes for generated colour variants. Full-market catalogue coverage requires licensed/official downloadable shade data or brand-approved feeds, product-range mapping and periodic refreshes.
