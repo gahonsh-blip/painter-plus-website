@@ -29,7 +29,7 @@ const ASSETS = [
   `${BASE_PATH}js/color-studio.js`,
   `${BASE_PATH}js/brand-shade-catalog.js`,
   `${BASE_PATH}js/designer-room-combinations.js`,
-  `${BASE_PATH}js/color-studio-pro.js`,
+  `${BASE_PATH}js/color-studio-pro.js`,\n  `${BASE_PATH}js/room-intelligence-core.js`,\n  `${BASE_PATH}js/room-intelligence.js`,
   `${BASE_PATH}js/team.js`,
   `${BASE_PATH}js/measure.js`,
   `${BASE_PATH}js/photo-studio.js`,
