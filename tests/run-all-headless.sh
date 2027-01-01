@@ -52,25 +52,27 @@ build admin.html          admin-selftest.js     _admin-selftest.html
 build color-studio.html   pmp-selftest.js       _pmp-selftest.html
 build index.html          ui-selftest.js        _ui-selftest.html
 build painter-profile.html reviews-selftest.js _reviews-selftest.html
-# Explicit page fixture: load the same auth/team/review engines as the live profile
-# before the review harness so it tests the real ratings widget in browser CI.
+# Seed the profile roster BEFORE profile-page.js runs. Without this,
+# the page's first render sees no ?id=ramesh-kumar member and replaces
+# <main> with the not-found card, so the review harness later captures a
+# permanently detached/missing panel. The generic builder already includes
+# the real page scripts; do not inject duplicate copies.
 python3 - "$ROOT" "$BUST" <<'PY'
-import sys, re
+import sys
 root, bust = sys.argv[1], sys.argv[2]
-html = open(root + '/painter-profile.html', encoding='utf-8').read()
-html = re.sub(r'(src="./(?:js|tests)/[a-z-]+.js)"', lambda m: m.group(1)+'?v='+bust+'"', html)
-scripts = (
-  '<script src="./js/auth-config.js?v='+bust+'"></script>',
-  '<script src="./js/auth.js?v='+bust+'"></script>',
-  '<script src="./js/team.js?v='+bust+'"></script>',
-  '<script src="./js/reviews.js?v='+bust+'"></script>',
-  '<script src="./js/reviews-page.js?v='+bust+'" defer></script>',
-  '<script src="./js/profile-page.js?v='+bust+'" defer></script>'
-)
-anchor = '</head>'
-html = html.replace(anchor, '\\n'.join(scripts)+'\\n'+anchor, 1)
-html = html.replace('</body>', '<script src="./tests/reviews-selftest.js?v='+bust+'" defer></script>\\n</body>', 1)
-open(root + '/_reviews-selftest.html', 'w', encoding='utf-8').write(html)
+path = root + '/_reviews-selftest.html'
+html = open(path, encoding='utf-8').read()
+seed = """<script>
+try {
+  localStorage.setItem('painterPlusTeam', JSON.stringify([
+    { id: 'gahonsh', name: 'Gahonsh', role: 'head' },
+    { id: 'ramesh-kumar', name: 'Ramesh Kumar', role: 'painter', title: 'Senior Painter' },
+    { id: 'suresh-mahto', name: 'Suresh Mahto', role: 'painter' }
+  ]));
+} catch (e) {}
+</script>"""
+html = html.replace('</head>', seed + '\\n</head>', 1)
+open(path, 'w', encoding='utf-8').write(html)
 PY
 build contact.html       contact-selftest.js   _contact-selftest.html
 
