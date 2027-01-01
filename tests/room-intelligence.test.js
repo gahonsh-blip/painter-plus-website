@@ -15,3 +15,7 @@ assert.equal(M.calibratedMaskArea(fullMask,2,2,[[0,0],[2,2],[2,0],[0,2]],4,6),0)
 assert.equal(M.calibratedMaskArea(fullMask,2,2,quad,0,6),0);
 assert.equal(M.count(new Uint8Array([0,1,127,128,255])),2);
 console.log('perspective calibration tests: 5 assertions passed');
+
+assert.equal(M.maskThreshold(new Float32Array([0,0.2,0.4,0.8])),0.5);
+assert.equal(M.maskThreshold(new Uint8Array([0,64,128,255])),127);
+console.log('mask threshold tests: 2 assertions passed');
