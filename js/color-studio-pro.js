@@ -278,5 +278,10 @@
   });
   renderRoomCombos();
   renderPalette();
-  window.PPPhotoColourLab={getState:()=>({loaded:!!original,selectedPixels:mask?mask.reduce((n,v)=>n+(v>0),0):0,shade:current,tool,light:Number($('pp-light-level')?.value||0),warmth:Number($('pp-light-warmth')?.value||0),depth:Number($('pp-colour-depth')?.value||83),room:$('pp-room-type')?.value||'',combos:(window.PPDesignerCombos||[]).length}),selectRegion,render,renderRoomCombos};
+  window.PPPhotoColourLab={
+    getState:()=>({loaded:!!original,width:original&&original.width,height:original&&original.height,selectedPixels:mask?mask.reduce((n,v)=>n+(v>0),0):0,shade:current,shadeName:currentName,brand:window.PPSelectedBrand||'',shadeCode:window.PPSelectedCode||'',finish:$('pp-finish')?.value||'matte',coats:Number($('pp-save-coats')?.value||2),coverage:Number($('pp-save-coverage')?.value||110),tool,light:Number($('pp-light-level')?.value||0),warmth:Number($('pp-light-warmth')?.value||0),depth:Number($('pp-colour-depth')?.value||83)}),
+    setAIMask:(data,meta)=>{if(!original||!data||data.length!==original.width*original.height)return false;pushHistory();mask=new Uint8ClampedArray(data);window.PPRoomAIResult=meta||null;compare=false;render();syncSaveButton();return true;},
+    clearSelection:()=>{if(!mask)return;pushHistory();mask.fill(0);window.PPRoomAIResult=null;render();syncSaveButton();},
+    selectRegion,render,renderRoomCombos
+  };
 })();
