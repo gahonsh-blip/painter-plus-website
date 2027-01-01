@@ -185,6 +185,16 @@
         input.dispatchEvent(new Event('change', { bubbles: true }));
         for (let i = 0; i < 30 && !(window.PPPhotoColourLab && window.PPPhotoColourLab.getState().loaded); i++) await sleep(50);
         check(window.PPPhotoColourLab.getState().loaded, 'browser-generated PNG imports and initializes the photo editor');
+        const saveRoom = $('pp-save-room');
+        check(!!saveRoom, 'whole-home Save room control is present');
+        if (saveRoom) {
+          check(saveRoom.disabled, 'Save room stays disabled until a wall area is selected');
+          window.PPPhotoColourLab.selectRegion(0, 0);
+          check(window.PPPhotoColourLab.getState().selectedPixels > 0, 'even a one-pixel photo can produce a wall selection');
+          check(!saveRoom.disabled, 'Save room enables immediately after wall selection');
+          $('pp-clear').click();
+          check(saveRoom.disabled, 'Save room disables again after clearing the paint selection');
+        }
       } else {
         check(false, 'browser could not create the PNG import test fixture');
       }
