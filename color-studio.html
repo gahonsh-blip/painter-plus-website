@@ -84,9 +84,11 @@
               </section>
               <section class="pp-ai-project" id="pp-ai-project" aria-labelledby="pp-ai-project-title">
                 <div class="pp-control-heading"><div><span>SMART ROOM RECORD · AUTOMATIC MEASUREMENT</span><h3 id="pp-ai-project-title">Room measurement &amp; paint report</h3></div><span>✦</span></div>
-                <p>AI identifies walls, doors, windows, floor, ceiling and furniture. Paint is applied only to detected wall pixels. Save each photo as a numbered room record.</p>
+                <p>Browser AI identifies likely walls, doors, windows, floor, ceiling and furniture. Paint is applied to the detected wall mask. Photo measurement uses a known-size reference; phone depth / ARCore scanning is not claimed in this browser version. Save each photo as a numbered room record.</p>
                 <label class="pp-ai-project-name" for="pp-ai-project-name">Client / project name</label>
                 <input id="pp-ai-project-name" type="text" maxlength="90" placeholder="e.g. Sharma Residence">
+                <label class="pp-ai-project-name" for="pp-ai-room-name">Room name / wall location</label>
+                <input id="pp-ai-room-name" type="text" maxlength="70" placeholder="e.g. Living room · north wall">
                 <div class="pp-ai-measure-card" id="pp-ai-measure-card" aria-live="polite"><strong>Measurement status</strong><span id="pp-ai-measure-summary">Upload a room photo to start automatic analysis.</span></div>
                 <div class="pp-ai-calibration"><label>Door width (ft)<input id="pp-ai-door-width" type="number" min="1" max="8" step="0.1" value="3"></label><label>Door height (ft)<input id="pp-ai-door-height" type="number" min="4" max="12" step="0.1" value="7"></label><button class="pp-secondary-button" id="pp-ai-confirm-door" type="button" disabled>Confirm door reference</button><button class="pp-secondary-button" id="pp-ai-calibrate-door" type="button" disabled>Calibrate with 4 corners</button></div>
                 <p class="pp-ai-calibration-note">For the quick estimate, confirm the actual door size. For perspective correction, tap the door corners in order: top-left, top-right, bottom-right, bottom-left. Calibrate and save one wall plane at a time; erase other walls before saving.</p>
