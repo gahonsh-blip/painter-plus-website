@@ -66,3 +66,12 @@ Official references:
 ## Catalogue scale and limitations
 
 The official brand sources publish very large, changing catalogues. Asian Paints describes a catalogue of about 2,200 wall shades and separates room, exterior body and exterior trim use cases. This project currently integrates a curated starter set of 110 branded shade/code references plus Painter Plus designer palette recipes. It does not yet contain every current shade SKU from all five manufacturers. Do not invent or infer manufacturer codes for generated colour variants. Full-market catalogue coverage requires licensed/official downloadable shade data or brand-approved feeds, product-range mapping and periodic refreshes.
+
+
+## Save-button state regression — 1 January 2027
+
+- Root cause: the whole-home `Save room` button was synchronized after photo import and initial page load, but not after flood-fill wall selection or brush/erase pointer changes. The mask could contain selected pixels while the button remained disabled.
+- Fix: synchronize the button after wall selection, brush/erase pointer updates, undo and clear. Flood-fill now permits a one-pixel image to select its pixel rather than calculating a zero-pixel cap for very small images.
+- Regression coverage: the Color Studio browser self-test verifies that Save room starts disabled, enables immediately after a one-pixel wall selection, and disables again after clearing the selection.
+- The existing MIME regex on `main` was already correct at the time of this audit; the older PR #34 fix is present in the current source. Its remaining branch conflict is not evidence that the regex is still broken.
+- Verification status: awaiting GitHub Actions for this fix branch. Do not mark the issue complete until the browser regression and full-site CI pass.
