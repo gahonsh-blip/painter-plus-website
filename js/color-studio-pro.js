@@ -162,6 +162,7 @@
       canvas.style.display = 'block';
       hint.hidden = false;
       status.textContent = 'Photo ready · tap a wall to select';
+      window.dispatchEvent(new CustomEvent('pp-photo-loaded'));
       $('pp-download').disabled = true;
       $('pp-undo').disabled = true;
     } catch (error) {
