@@ -174,6 +174,7 @@
     // ---- 9. A real browser-generated image imports through the file input ----
     check(!!$('pp-ai-project') && !!$('pp-ai-confirm-door') && !!$('pp-ai-records'), 'AI measurement, reference confirmation and serial record UI are present');
     check(!!$('pp-ai-calibrate-door'), 'four-corner perspective calibration control is present');
+    check(!!$('pp-ai-room-name'), 'each saved AI room record can carry a room / wall label');
     check(typeof window.PPPhotoColourLab.getSelectedMask === 'function', 'photo editor exposes a copy of the selected mask for area measurement');
     try {
       // Use a deterministic embedded PNG fixture. HTMLCanvasElement.toBlob()
