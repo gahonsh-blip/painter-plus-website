@@ -75,3 +75,5 @@ The official brand sources publish very large, changing catalogues. Asian Paints
 - Regression coverage: the Color Studio browser self-test verifies that Save room starts disabled, enables immediately after a one-pixel wall selection, and disables again after clearing the selection.
 - The existing MIME regex on `main` was already correct at the time of this audit; the older PR #34 fix is present in the current source. Its remaining branch conflict is not evidence that the regex is still broken.
 - Verification status: awaiting GitHub Actions for this fix branch. Do not mark the issue complete until the browser regression and full-site CI pass.
+
+- Service-worker cache bumped from `painter-plus-v49` to `painter-plus-v50` so deployed clients fetch the corrected Color Studio script rather than retaining the old cached version.
