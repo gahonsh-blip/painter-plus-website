@@ -77,3 +77,21 @@ The official brand sources publish very large, changing catalogues. Asian Paints
 - Verification status: awaiting GitHub Actions for this fix branch. Do not mark the issue complete until the browser regression and full-site CI pass.
 
 - Service-worker cache bumped from `painter-plus-v49` to `painter-plus-v50` so deployed clients fetch the corrected Color Studio script rather than retaining the old cached version.
+
+
+## AI segmentation confidence and perspective-calibrated area — 1 January 2027
+
+- The current browser AI path uses Transformers.js with the SegFormer ADE20K semantic-segmentation model. It runs in the browser; the model is fetched from the public model CDN on first use and then uses the browser model cache. The user's room photo remains local to the page's canvas and is not sent to a Painter Plus application server by this workflow.
+- Wall-class model score is displayed separately from measurement confidence. It is not an accuracy percentage and must never be presented as square-foot certainty.
+- Mask normalization now distinguishes probability masks (0–1) from byte masks (0–255); the previous mixed threshold could accept weak non-zero byte values as foreground.
+- Added an optional four-corner reference calibration in the existing Color Studio. The user taps a known rectangular door in top-left, top-right, bottom-right, bottom-left order and confirms its actual width and height. A projective homography maps the selected wall mask into feet and sums transformed pixel-cell areas.
+- Four-corner calibration is perspective-corrected for one planar wall only. If the photo shows multiple wall planes, erase the other planes and save each wall separately with its own reference. Lens distortion, poor corner placement, occlusion, and segmentation errors can still affect results; verify critical dimensions on site.
+- The quick door-pixel-ratio method remains available but is explicitly labelled approximate and assumes the door and selected wall lie on the same plane.
+- Paint quantity remains a planning estimate using 110 sq ft/L/coat and 10% allowance. Manufacturer coverage varies by product, substrate, texture and application; confirm the chosen paint data before purchase.
+
+### Research references
+
+- Google ARCore Raw Depth API: https://developers.google.com/ar/develop/java/depth/raw-depth — raw depth can support measurement and shape detection, but has missing pixels and confidence values; textureless surfaces can have low confidence.
+- ARCore supported devices: https://developers.google.com/ar/devices — Depth API availability is device-specific.
+- MediaPipe Image Segmenter: https://developers.google.com/edge/mediapipe/solutions/vision/image_segmenter — on-device/browser image segmentation options; the generic DeepLab model is not a dedicated wall model.
+- Transformers.js: https://huggingface.co/docs/transformers.js — browser-side inference architecture used by the current SegFormer integration.
