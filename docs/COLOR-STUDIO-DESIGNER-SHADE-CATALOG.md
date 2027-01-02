@@ -107,3 +107,14 @@ The official brand sources publish very large, changing catalogues. Asian Paints
 - Research grounding: Asian Paints ColourNext 2026 identifies Moonlit Silk and the IRL, Pastoral, Solar Punk and Day Dream directions; Dulux India names Free Groove, Mellow Flow and Slow Swing as its 2026 indigo family; Nerolac's catalogue highlights muted olive, warm neutrals, terracotta and soft grey combinations.
 - User-facing guidance should continue to recommend viewing shortlisted shades in the actual room at different times and checking a physical shade card/sample before purchase. Screen HEX previews vary by display, lighting and paint product.
 - Verification required: run full unit/browser QA, inspect both entry paths at desktop and mobile widths, check all 5 brand filters and search, confirm the new palette cards render and apply a swatch, then verify the deployed Pages page. No full catalogue import is claimed.
+
+
+## Birla Opus added as the sixth brand — 2 January 2027
+
+- Added Birla Opus as the sixth brand selector and linked its official colour catalogue.
+- Added eight verified starter references with manufacturer shade names, codes and RGB values transcribed from official Birla Opus shade pages. HEX values are exact RGB-to-HEX conversions for screen preview only.
+- Initial references: A moonlit pond (NN 9241), Moonlit walks (YG 8144), Moonlit castle (NN 9383), Moonlit rose (RR 3089), Taj in the moonlight (WW 0037), Chandni (WW 0142), A water moon (PP 4204), Kerala moon (WW 0044).
+- Added an explicit sixth-brand coverage check to the browser self-test.
+- Official source: https://www.birlaopus.com/colour-catalogue. Individual shade references: https://www.birlaopus.com/colour-catalogue/brown-grey-wall-paint-colours/a-moonlit-pond ; https://www.birlaopus.com/colour-catalogue/yellow-green-wall-paint-colours/moonlit-walks ; https://www.birlaopus.com/colour-catalogue/brown-grey-wall-paint-colours/moonlit-castle ; https://www.birlaopus.com/colour-catalogue/red-wall-paint-colours/moonlit-rose ; https://www.birlaopus.com/colour-catalogue/whites-and-off-whites-wall-paint-colours/taj-in-the-moonlight ; https://www.birlaopus.com/colour-catalogue/whites-and-off-whites-wall-paint-colours/chandni ; https://www.birlaopus.com/colour-catalogue/purple-wall-paint-colours/a-water-moon ; https://www.birlaopus.com/colour-catalogue/whites-and-off-whites-wall-paint-colours/kerala-moon .
+- Retail-use palette groups are designer recommendations, not claims of official cross-brand tint compatibility. Brand shade codes remain product/range-specific. The official catalogues are changing and the website is a curated starter, not a complete catalogue import.
+- Do not claim all six brands' full catalogues are imported. Use each manufacturer's official source and physical dealer shade card to confirm the exact product range, finish, availability and tint code before purchase.
