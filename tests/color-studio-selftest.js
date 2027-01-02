@@ -171,6 +171,15 @@
     const familyGreen = document.querySelector('[data-family="green"]');
     if (familyGreen) { familyGreen.click(); check(Array.from(document.querySelectorAll('#pp-shade-grid .pp-shade')).every(b => b.dataset.name), 'colour-family filtering renders shade cards'); }
     if ($('pp-light-level')) { $('pp-light-level').value = '25'; $('pp-light-level').dispatchEvent(new Event('input', { bubbles: true })); check(window.PPPhotoColourLab.getState().light === 25, 'lighting intensity changes live preview state'); }
+    if (window.PPLightingMath) {
+      const neutral = window.PPLightingMath.transformLighting(128,128,128,0,0);
+      const brighter = window.PPLightingMath.transformLighting(128,128,128,0.5,0);
+      const warmer = window.PPLightingMath.transformLighting(128,128,128,0,30);
+      const cooler = window.PPLightingMath.transformLighting(128,128,128,0,-30);
+      check(neutral.every(v => Math.abs(v-128)<=1), 'linear-light preview preserves neutral pixels at zero adjustment');
+      check(brighter.reduce((a,b)=>a+b,0) > neutral.reduce((a,b)=>a+b,0), 'positive exposure EV brightens the preview');
+      check(warmer[0] > warmer[2] && cooler[2] > cooler[0], 'warm/cool tint shifts red-blue balance in the expected direction');
+    } else check(false, 'linear-light lighting transform is exposed for deterministic QA');
     if ($('pp-light-warmth')) { $('pp-light-warmth').value = '12'; $('pp-light-warmth').dispatchEvent(new Event('input', { bubbles: true })); check(window.PPPhotoColourLab.getState().warmth === 12, 'warm/cool lighting temperature updates'); }
     if ($('pp-colour-depth')) { $('pp-colour-depth').value = '55'; $('pp-colour-depth').dispatchEvent(new Event('input', { bubbles: true })); check(window.PPPhotoColourLab.getState().depth === 55, 'paint colour depth control updates'); }
     const customShade = $('pp-custom-colour');

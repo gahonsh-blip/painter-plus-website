@@ -21,3 +21,11 @@ A monocular room photo does not contain a guaranteed real-world scale. This impl
 ## QA
 Pure tests: `node tests/room-intelligence.test.js`.
 Browser integration needs a live browser with network access for the model download. Check wall mask, opening exclusion, colour render, save serial, reload persistence, new-photo flow, export and print on desktop + Android. Never claim survey accuracy from a single uncalibrated photo.
+
+
+## Accuracy and lighting calibration clarification (2027-01-02)
+
+- The door pixel-ratio method is a provisional same-plane estimate. It does not have a certified percentage accuracy; model segmentation scores are not measurement accuracy.
+- Four-corner calibration applies a projective transform to the selected wall mask. It is still dependent on correctly tapping the real reference corners, the entered physical door dimensions, a single planar wall, camera lens distortion and wall-mask quality. Verify results against a tape measure before quoting or purchasing materials.
+- Lighting controls are a relative screen preview. Exposure is adjusted in EV using a linear-light sRGB transform; warmth is a relative red/blue tint shift. Neither control measures physical lux or correlated colour temperature. Monitor calibration, camera auto-exposure/white balance, daylight and actual bulbs affect the displayed result.
+- A defensible accuracy percentage requires a labelled benchmark set of real room photos with tape-measured dimensions and reference lighting measurements, then error statistics such as MAE, median absolute percentage error and 95th-percentile error. Until that study is completed, the UI must not claim a numeric accuracy percentage.

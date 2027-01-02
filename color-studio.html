@@ -74,16 +74,16 @@
               <div class="pp-photo-actions pp-export-actions"><button class="pp-secondary-button" id="pp-compare" type="button">Show original</button><button class="pp-primary-button" id="pp-download" type="button" disabled>Download preview ↓</button></div>
               <section class="pp-lighting-controls" aria-labelledby="pp-lighting-title">
                 <div class="pp-control-heading"><div><span>LIVE ROOM SIMULATION</span><h3 id="pp-lighting-title">Lighting &amp; colour depth</h3></div><span class="pp-control-badge">Adjust &amp; compare</span></div>
-                <label for="pp-light-level">Room light intensity <output id="pp-light-level-value">0%</output></label>
+                <label for="pp-light-level">Relative exposure <output id="pp-light-level-value">0.00 EV</output></label>
                 <input id="pp-light-level" type="range" min="-45" max="55" value="0">
                 <div class="pp-range-captions"><span>Dim / evening</span><span>Bright daylight</span></div>
-                <label for="pp-light-warmth">Light temperature <output id="pp-light-warmth-value">0</output></label>
+                <label for="pp-light-warmth">Warm / cool tint shift <output id="pp-light-warmth-value">0</output></label>
                 <input id="pp-light-warmth" type="range" min="-30" max="30" value="0">
                 <div class="pp-range-captions"><span>Cool white</span><span>Warm yellow</span></div>
                 <label for="pp-colour-depth">Paint colour depth <output id="pp-colour-depth-value">83%</output></label>
                 <input id="pp-colour-depth" type="range" min="35" max="100" value="83">
                 <div class="pp-range-captions"><span>Soft / light</span><span>Deep / rich</span></div>
-                <p>Screen simulation only. Actual light depends on window direction, bulbs, wall texture and time of day.</p>
+                <p>Relative screen preview only: exposure is adjusted in EV and warmth is a display tint. This does not measure lux or Kelvin, and the final shade depends on the camera, screen, bulbs, daylight and wall texture.</p>
               </section>
               <section class="pp-ai-project" id="pp-ai-project" aria-labelledby="pp-ai-project-title">
                 <div class="pp-control-heading"><div><span>SMART ROOM RECORD · AUTOMATIC MEASUREMENT</span><h3 id="pp-ai-project-title">Room measurement &amp; paint report</h3></div><span>✦</span></div>

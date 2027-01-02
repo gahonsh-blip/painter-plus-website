@@ -27,6 +27,22 @@
   const maxSide = 1500;
   const safeHex = (v) => /^#[0-9a-f]{6}$/i.test(v);
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  // Relative lighting preview in linear-light RGB. This is a display simulation,
+  // not a lux or correlated-colour-temperature measurement.
+  const srgbToLinear = (v) => { v = clamp(v, 0, 255) / 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  const linearToSrgb = (v) => { v = clamp(v, 0, 1); return 255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055); };
+  function transformLighting(r, g, b, ev, warmth) {
+    const exposure = Math.pow(2, clamp(Number(ev) || 0, -0.45, 0.55));
+    const shift = clamp(Number(warmth) || 0, -30, 30) / 30;
+    const warmRed = Math.exp(0.105 * shift), warmBlue = Math.exp(-0.105 * shift);
+    const greenBalance = Math.exp(-0.018 * Math.abs(shift));
+    return [
+      Math.round(linearToSrgb(srgbToLinear(r) * exposure * warmRed)),
+      Math.round(linearToSrgb(srgbToLinear(g) * exposure * greenBalance)),
+      Math.round(linearToSrgb(srgbToLinear(b) * exposure * warmBlue))
+    ];
+  }
+  window.PPLightingMath = { transformLighting, srgbToLinear, linearToSrgb };
   function pushHistory() {
     if (!mask) return;
     history.push(new Uint8ClampedArray(mask));
@@ -43,7 +59,7 @@
     $('pp-quote').href='./contact.html?'+params.toString();
     const light = Number($('pp-light-level')?.value || 0);
     const warmth = Number($('pp-light-warmth')?.value || 0);
-    const lightReadout=$('pp-light-level-value'); if(lightReadout) lightReadout.textContent=(light>0?'+':'')+light+'%';
+    const lightReadout=$('pp-light-level-value'); if(lightReadout) lightReadout.textContent=(light>0?'+':'')+(light/100).toFixed(2)+' EV';
     const warmthReadout=$('pp-light-warmth-value'); if(warmthReadout) warmthReadout.textContent=(warmth>0?'+':'')+warmth;
     const depthReadout=$('pp-colour-depth-value'); if(depthReadout) depthReadout.textContent=String($('pp-colour-depth')?.value||83)+'%';
     if (!original || !mask) return;
@@ -66,11 +82,10 @@
         }
       }
     }
-    const exposure = Math.pow(2, light / 100);
+    const exposureEv = light / 100;
     for(let p=0;p<out.data.length;p+=4){
-      out.data[p]=clamp(out.data[p]*exposure+warmth*0.48,0,255);
-      out.data[p+1]=clamp(out.data[p+1]*exposure+warmth*0.08,0,255);
-      out.data[p+2]=clamp(out.data[p+2]*exposure-warmth*0.42,0,255);
+      const adjusted = transformLighting(out.data[p], out.data[p+1], out.data[p+2], exposureEv, warmth);
+      out.data[p]=adjusted[0]; out.data[p+1]=adjusted[1]; out.data[p+2]=adjusted[2];
     }
     canvas.width=original.width; canvas.height=original.height;
     ctx.putImageData(compare ? original : out,0,0);
