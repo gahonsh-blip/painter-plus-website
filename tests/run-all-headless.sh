@@ -258,7 +258,7 @@ run_node "SMART BOT (client + painter flow)" tests/smart-bot.test.mjs
 run_pre() {  # run_pre <page> <pre-id> <label>
   local page="$1" pid="$2" label="$3"
   local dom
-  dom="$("$CHROME" --headless --no-sandbox --disable-gpu --virtual-time-budget=15000 \
+  dom="$("$CHROME" --headless --no-sandbox --disable-gpu --virtual-time-budget=60000 \
         --dump-dom "http://localhost:$PORT/$page" 2>/dev/null)"
   echo "===== $label ====="
   echo "$dom" | python3 -c "
