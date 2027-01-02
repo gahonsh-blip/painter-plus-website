@@ -126,7 +126,7 @@
         shadeName: state.shadeName,
         brand: state.brand,
         shadeCode: state.shadeCode,
-        preview: canvas.toDataURL('image/jpeg', .88)
+        preview: previewCanvas.toDataURL('image/jpeg', .68)
       };
       const key = 'painterplus.saved-room-choices.v1';
       const records = JSON.parse(localStorage.getItem(key) || '[]');
