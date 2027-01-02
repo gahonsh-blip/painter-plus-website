@@ -85,5 +85,5 @@
   panel.addEventListener('click',e=>{const b=e.target.closest('[data-sc-hex]');if(!b)return;const target=[...document.querySelectorAll('#pp-ai-suite-result [data-hex]')].find(x=>x.dataset.hex?.toLowerCase()===b.dataset.scHex.toLowerCase());if(target)target.click();else{$('pp-custom-colour').value=b.dataset.scHex;$('pp-custom-colour').dispatchEvent(new Event('input',{bubbles:true}));$('pp-custom-colour').dispatchEvent(new Event('change',{bubbles:true}));}});
   $('pp-sc-run').addEventListener('click',run);
   window.addEventListener('pp-photo-loaded',()=>{$('pp-sc-status').textContent='फोटो तैयार। Smart Choice दबाकर संयुक्त रिपोर्ट बनाएं।';});
-  window.addEventListener('pp:room-ai-complete',()=>{if($('pp-sc-status'))$('pp-sc-status').textContent='AI room segmentation पूरा। Smart Choice दबाकर रिपोर्ट refresh करें।';});
+  window.addEventListener('pp:room-ai-complete',()=>{if($('pp-sc-status'))run();});
 })();
