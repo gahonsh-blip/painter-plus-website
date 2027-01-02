@@ -16,8 +16,8 @@
     <div class="pp-sc-actions"><button type="button" id="pp-sc-run">✦ Smart Choice चलाएँ</button><span id="pp-sc-status" role="status">पहले फोटो अपलोड करें। फिर Smart Choice एक साथ उपलब्ध विश्लेषण चलाएगा।</span></div>
     <div class="pp-sc-grid">
       <article class="pp-sc-card"><b>01 · फोटो और ऑब्जेक्ट</b><span>Room understanding, wall / floor / ceiling, door-window और furniture segmentation</span><strong id="pp-sc-vision">फोटो की प्रतीक्षा</strong></article>
-      <article class="pp-sc-card"><b>02 · कलर साइंस</b><span>Dominant colour, RGB / HEX, HSL, LAB, contrast और catalogue matching</span><strong id="pp-sc-colour">विश्लेषण बाकी</strong></article>
-      <article class="pp-sc-card"><b>03 · लाइट और शैडो</b><span>Brightness, highlights, shadows, warmth और daylight suitability</span><strong id="pp-sc-light">विश्लेषण बाकी</strong></article>
+      <article class="pp-sc-card"><b>02 · कलर साइंस</b><span>Average photo colour, RGB / HEX / HSL और approximate catalogue proximity; design engine में CIEDE2000 matching</span><strong id="pp-sc-colour">विश्लेषण बाकी</strong></article>
+      <article class="pp-sc-card"><b>03 · लाइट और शैडो</b><span>Pixel brightness, shadow / highlight ratio और warm-cool bias का अनुमान</span><strong id="pp-sc-light">विश्लेषण बाकी</strong></article>
       <article class="pp-sc-card"><b>04 · माप और ज्योमेट्री</b><span>Wall area, perspective calibration, door / window area और paint quantity</span><strong id="pp-sc-measure">रेफरेंस आवश्यक</strong></article>
       <article class="pp-sc-card"><b>05 · डिजाइन स्कोर</b><span>Harmony, room mood, room size, colour contrast और recommendation ranking</span><strong id="pp-sc-score">विश्लेषण बाकी</strong></article>
       <article class="pp-sc-card"><b>06 · ब्रांड मैच</b><span>Asian Paints, Berger, Dulux, Indigo, Nerolac और Birla Opus catalogue</span><strong id="pp-sc-brands">6 ब्रांड कैटलॉग</strong></article>
@@ -60,7 +60,7 @@
   function run(){
     const canvas=$('pp-room-canvas');if(!canvas||!canvas.width){$('pp-sc-status').textContent='पहले “Choose my photo” से कमरे की फोटो अपलोड करें।';$('pp-room-upload')?.click();return;}
     $('pp-sc-status').textContent='एकीकृत विश्लेषण चल रहा है… AI segmentation पहले से शुरू हो चुका हो सकता है।';
-    $('pp-master-match')?.click();
+    $('pp-master-match')?.click();$('pp-ai-generate')?.click();
     const p=samplePhoto(),ai=window.PPRoomAIResult,shade=window.PPPhotoColourLab?.getState?.()||{};
     if(p){
       const vals=rgb(p.hex),hsl=toHsl(vals);$('pp-sc-colour').textContent=p.hex+' · RGB '+vals.join(', ')+' · HSL '+hsl.join('° / ')+'%';
