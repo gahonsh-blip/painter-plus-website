@@ -117,3 +117,13 @@
 @media(max-width:560px){.pp-ai-project{padding:13px}.pp-ai-actions button{flex:1 1 44%}}
 
 .pp-ai-calibration,.pp-ai-cost-inputs{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-top:10px}.pp-ai-calibration label,.pp-ai-cost-inputs label{display:grid;gap:4px;font-size:11px;font-weight:750;color:#3e5d50}.pp-ai-calibration input,.pp-ai-cost-inputs input{width:100%;min-width:0;padding:9px;border:1px solid #b9cbc1;border-radius:8px;font:inherit}.pp-ai-calibration-note{font-size:11px!important;margin:5px 0!important}.pp-ai-cost-inputs{grid-template-columns:1fr 1fr}@media(max-width:560px){.pp-ai-calibration{grid-template-columns:1fr 1fr}.pp-ai-calibration button{grid-column:1/-1}}
+
+
+/* Unified entry point for photo-first and room-template-first visitors. */
+.pp-unified-start{max-width:1180px;margin:1.2rem auto 1.5rem;padding:0 1rem}
+.pp-unified-start-card{border:1px solid #dce8e2;border-radius:20px;padding:1.25rem 1.4rem;background:linear-gradient(120deg,#f1f7f2,#f8f7f1);box-shadow:0 8px 24px rgba(24,65,50,.07)}
+.pp-unified-start-card h2{margin:.35rem 0;color:#173f35;font-size:clamp(1.25rem,2.4vw,1.8rem)}
+.pp-unified-start-card p{margin:.35rem 0 .8rem;color:#4b6259}
+.pp-unified-start-card small{display:block;margin-top:.7rem;color:#53665e}
+.pp-unified-start-card .cs-hero-actions{display:flex;flex-wrap:wrap;gap:.65rem}
+@media(max-width:600px){.pp-unified-start-card{padding:1rem}.pp-unified-start-card .cs-hero-actions a{width:100%;text-align:center}}

@@ -133,6 +133,8 @@
 
     // ---- 8. Photo-first visualizer shell and controls ----
     check(!!$('pp-room-upload') && !!$('pp-room-canvas'), 'photo upload and preview canvas are present');
+    check(!!document.querySelector('.pp-unified-start-card'), 'unified entry panel offers photo and room-template paths');
+    check((window.PPDesignerCombos || []).filter(c => c.title.indexOf('2026 trend') === 0).length >= 5, 'five researched 2026 trend palettes load');
     check(!!window.PPPhotoColourLab, 'photo colour engine initializes');
     check(document.querySelectorAll('#pp-shade-grid .pp-shade').length >= 12, 'curated colour shades render');
     check((window.PPBrandShades || []).length >= 70, 'researched Indian brand shade catalogue loads');
