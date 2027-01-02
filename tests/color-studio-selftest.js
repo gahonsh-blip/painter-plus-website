@@ -173,6 +173,9 @@
 
     // ---- 9. A real browser-generated image imports through the file input ----
     check(!!$('pp-ai-project') && !!$('pp-ai-confirm-door') && !!$('pp-ai-records'), 'AI measurement, reference confirmation and serial record UI are present');
+    check(!!$('pp-ai-calibrate-door'), 'four-corner perspective calibration control is present');
+    check(!!$('pp-ai-room-name'), 'each saved AI room record can carry a room / wall label');
+    check(typeof window.PPPhotoColourLab.getSelectedMask === 'function', 'photo editor exposes a copy of the selected mask for area measurement');
     try {
       // Use a deterministic embedded PNG fixture. HTMLCanvasElement.toBlob()
       // may never invoke its callback under Chromium's virtual-time budget.
@@ -186,13 +189,15 @@
         Object.defineProperty(input, 'files', { configurable: true, value: [file] });
         input.dispatchEvent(new Event('change', { bubbles: true }));
         for (let i = 0; i < 30 && !(window.PPPhotoColourLab && window.PPPhotoColourLab.getState().loaded); i++) await sleep(50);
-        check(window.PPPhotoColourLab.getState().loaded, 'browser-generated PNG imports and initializes the photo editor');
+        check(window.PPPhotoColourLab.getState().loaded, 'browser-generated PNG imports and initializes the photo editor · '+($('pp-photo-status')?.textContent||'no status'));
         const saveRoom = $('pp-ai-save');
         check(!!saveRoom, 'smart AI room save control is present');
         if (saveRoom) {
           check(saveRoom.disabled, 'measured save remains disabled until AI detects and confirms a real-world reference');
           window.PPPhotoColourLab.selectRegion(0, 0);
           check(window.PPPhotoColourLab.getState().selectedPixels > 0, 'one-pixel image still supports assisted wall selection');
+          const selectedMask = window.PPPhotoColourLab.getSelectedMask();
+          check(selectedMask && selectedMask.length === 1 && selectedMask[0] === 255, 'selected mask is available for perspective-corrected area calculation');
           check(saveRoom.disabled, 'manual pixel selection cannot fabricate square feet without a confirmed scale');
           window.PPPhotoColourLab.clearSelection();
           check(window.PPPhotoColourLab.getState().selectedPixels === 0, 'clear selection resets the paint mask');

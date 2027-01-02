@@ -12,7 +12,7 @@
 # Usage:  bash tests/run-all-headless.sh [port]
 # Requires: chromium (or google-chrome) on PATH, python3.
 # ------------------------------------------------------------
-set -u
+set -euo pipefail
 PORT="${1:-8170}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT" || exit 1
