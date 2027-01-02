@@ -12,7 +12,7 @@
   const style = document.createElement('style');
   style.textContent = `
     /* Keep the customer journey intentionally simple; engines remain active. */
-    #pp-smart-choice, #pp-ai-design-suite, #pp-field-metrology,
+    #pp-smart-choice, #pp-ai-design-suite, #pp-field-metrology, .pp-unified-start, #classic-studio, .cs-hero-actions a[href='#classic-studio'],
     .pp-lighting-controls, .pp-master-controller, .pp-combo-heading,
     #pp-combo-grid, #pp-ai-project, .pp-brand-sources,
     .pp-colour-search, #pp-brand-filter, .pp-catalog-note,
