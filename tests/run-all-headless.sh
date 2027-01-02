@@ -89,6 +89,24 @@ html = open(root + '/color-studio.html', encoding='utf-8').read()
 html = re.sub(r'(src="\./(?:js|tests)/[a-z-]+\.js)"', lambda m: m.group(1) + '?v=' + bust + '"', html)
 html = html.replace('</head>', '<script src="./tests/cs-seed.js?v=%s"></script>\n' % bust + '</head>', 1)
 html = html.replace('</body>', '<script src="./tests/color-studio-selftest.js?v=%s" defer></script>\n' % bust + '</body>', 1)
+html = html.replace('</body>', '''<script>
+window.addEventListener('load', function () {
+  setTimeout(function () {
+    if (document.getElementById('cs-selftest')) return;
+    var pre = document.createElement('pre');
+    pre.id = 'cs-selftest';
+    var errors = window.__csErrors || [];
+    var scripts = Array.from(document.scripts).map(function (s) { return s.src || '[inline]'; });
+    pre.textContent = 'FAIL Color Studio self-test did not complete\\n' +
+      'Captured errors: ' + (errors.join(' | ') || 'none') + '\\n' +
+      'Self-test script present: ' + scripts.some(function (s) { return s.indexOf('color-studio-selftest.js') >= 0; }) + '\\n' +
+      'Scripts: ' + scripts.join(' | ') + '\\nRESULT: FAILURES';
+    document.body.appendChild(pre);
+  }, 10000);
+});
+</script></body>''', 1)
+# The browser self-test uses a deterministic AI mock; do not wait on the live model module/CDN.
+html = re.sub(r"""<script[^>]*room-intelligence\.js[^>]*></script>""", "", html, flags=re.I)
 open(root + '/_cs-selftest.html', 'w', encoding='utf-8').write(html)
 PY
 
@@ -256,7 +274,7 @@ run_node "SMART BOT (client + painter flow)" tests/smart-bot.test.mjs
 run_pre() {  # run_pre <page> <pre-id> <label>
   local page="$1" pid="$2" label="$3"
   local dom
-  dom="$("$CHROME" --headless --no-sandbox --disable-gpu --virtual-time-budget=15000 \
+  dom="$("$CHROME" --headless --no-sandbox --disable-gpu --virtual-time-budget=60000 \
         --dump-dom "http://localhost:$PORT/$page" 2>/dev/null)"
   echo "===== $label ====="
   echo "$dom" | python3 -c "

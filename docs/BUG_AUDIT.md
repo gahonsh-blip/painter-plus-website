@@ -2697,3 +2697,10 @@ now checked and a failure returns the normal wrong-password error path.
   corrupt-store sweep).
 - `sw.js` cache bumped to `painter-plus-v42` so returning visitors get the
   changed modules.
+
+
+### §136 — Color Studio browser self-test can exit without publishing its result
+
+The full browser suite repeatedly reached the Color Studio self-test but did not find its expected `<pre id="cs-selftest">` output. This is a test-harness completion/diagnostic failure; it does **not** by itself prove that the Color Studio UI or all its features are broken. The earlier mitigation removed the live room-intelligence module from the deterministic test fixture and raised Chromium's virtual-time budget from 15 to 60 seconds, but CI Run #158 reproduced the missing-output symptom. A fallback diagnostic was added to the fixture: if the test has not emitted its result after the page load, it records captured JavaScript errors and loaded script URLs in the same result element. This should expose whether the test script failed to load, threw during initialization, or failed to complete.
+
+**Status at this commit:** investigation in progress; do not merge PR #43 until the new CI run reports the diagnostic and the full browser suite passes. The six-brand starter catalogue currently contains 118 curated entries: Asian Paints 12, Berger 25, Dulux 12, Indigo 35, Nerolac 26 and Birla Opus 8. This is not a complete manufacturer catalogue import.
