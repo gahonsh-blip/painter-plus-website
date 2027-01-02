@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
-  const host = $('pp-photo-colour-lab');
+  const host = $('photo-colour-lab');
   if (!host || $('pp-smart-choice')) return;
   const panel = document.createElement('section');
   panel.id = 'pp-smart-choice';
@@ -60,7 +60,7 @@
   function run(){
     const canvas=$('pp-room-canvas');if(!canvas||!canvas.width){$('pp-sc-status').textContent='पहले “Choose my photo” से कमरे की फोटो अपलोड करें।';$('pp-room-upload')?.click();return;}
     $('pp-sc-status').textContent='एकीकृत विश्लेषण चल रहा है… AI segmentation पहले से शुरू हो चुका हो सकता है।';
-    $('pp-ai-generate')?.click();$('pp-master-match')?.click();
+    $('pp-master-match')?.click();
     const p=samplePhoto(),ai=window.PPRoomAIResult,shade=window.PPPhotoColourLab?.getState?.()||{};
     if(p){
       const vals=rgb(p.hex),hsl=toHsl(vals);$('pp-sc-colour').textContent=p.hex+' · RGB '+vals.join(', ')+' · HSL '+hsl.join('° / ')+'%';
@@ -83,7 +83,7 @@
     $('pp-sc-result').innerHTML='<b>Smart report</b><p>फोटो का औसत स्क्रीन रंग <b>'+base+'</b> है। यह पूरे फोटो का औसत है, दीवार का शुद्ध पेंट रंग नहीं। '+(p?(p.shadow>.2?'फोटो में छाया का हिस्सा अधिक है। ':'')+(p.highlight>.2?'हाइलाइट / तेज रोशनी का हिस्सा अधिक है। ':''):'')+(ai?'AI room segmentation result उपलब्ध है।':'AI room segmentation का परिणाम मॉडल पूरा होने पर उपलब्ध होगा।')+'</p><p><b>करीबी catalogue विकल्प</b> — स्क्रीन RGB दूरी के आधार पर शुरुआती सुझाव:</p><div class="pp-sc-recs">'+recHtml+'</div><p>रंग की अंतिम पुष्टि fan deck और वास्तविक दीवार के sample से करें।</p>';
     $('pp-sc-status').textContent='उपलब्ध फोटो, रंग, लाइट और catalogue विश्लेषण पूरा। AI segmentation अलग से लोड / पूरा हो सकता है।';
   }
-  panel.addEventListener('click',e=>{const b=e.target.closest('[data-sc-hex]');if(!b)return;const target=[...document.querySelectorAll('#pp-ai-suite-result [data-hex]')].find(x=>x.dataset.hex?.toLowerCase()===b.dataset.scHex.toLowerCase());if(target)target.click();else{$('pp-custom-colour').value=b.dataset.scHex;$('pp-custom-colour').dispatchEvent(new Event('input',{bubbles:true}));$('pp-custom-colour').dispatchEvent(new Event('change',{bubbles:true}));}});
+  panel.addEventListener('click',e=>{const b=e.target.closest('[data-sc-hex]');if(!b)return;const input=$('pp-custom-colour');if(input){input.value=b.dataset.scHex;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));}});
   $('pp-sc-run').addEventListener('click',run);
   window.addEventListener('pp-photo-loaded',()=>{$('pp-sc-status').textContent='फोटो तैयार। Smart Choice दबाकर संयुक्त रिपोर्ट बनाएं।';});
   window.addEventListener('pp:room-ai-complete',()=>{if($('pp-sc-status'))run();});
