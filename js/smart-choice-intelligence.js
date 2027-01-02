@@ -23,7 +23,7 @@
       <article class="pp-sc-card"><b>06 · ब्रांड मैच</b><span>Asian Paints, Berger, Dulux, Indigo, Nerolac और Birla Opus catalogue</span><strong id="pp-sc-brands">6 ब्रांड कैटलॉग</strong></article>
     </div>
     <div class="pp-sc-result" id="pp-sc-result" aria-live="polite"><b>Smart report</b><p>फोटो अपलोड करने के बाद यहाँ परिणाम, confidence की सीमाएँ और सबसे अच्छे रंग दिखाई देंगे।</p></div>
-    <p class="pp-sc-disclaimer">ईमानदार सीमा: फोटो-आधारित वर्गीकरण AI मॉडल उपलब्धता और फोटो की गुणवत्ता पर निर्भर है। स्क्रीन से lux / Kelvin या प्रमाणित वास्तविक माप नहीं निकलते। वर्ग फुट के लिए पुष्टि किया हुआ door reference या चार-बिंदु calibration चाहिए। सुझाव डिजाइन सहायता हैं, अंतिम पेंट टेस्ट नहीं।</p>`;
+    <p class="pp-sc-disclaimer">ईमानदार सीमा: फोटो-आधारित वर्गीकरण AI मॉडल उपलब्धता और फोटो की गुणवत्ता पर निर्भर है। यह डिजाइन स्कोर heuristic है, benchmarked professional rating नहीं। स्क्रीन से lux / Kelvin या प्रमाणित वास्तविक माप नहीं निकलते। वर्ग फुट के लिए पुष्टि किया हुआ door reference या चार-बिंदु calibration चाहिए। सुझाव डिजाइन सहायता हैं, अंतिम पेंट टेस्ट नहीं।</p>`;
   host.querySelector('.container')?.insertBefore(panel, host.querySelector('.pp-lab-grid'));
   const style = document.createElement('style');
   style.textContent = `
@@ -48,7 +48,7 @@
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   function hex(rgb){return '#'+rgb.map(v=>Math.round(clamp(v,0,255)).toString(16).padStart(2,'0')).join('').toUpperCase();}
   function rgb(h){return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16));}
-  function samplePhoto(){
+  function toHsl(v){const [r,g,b]=v.map(x=>x/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn,l=(mx+mn)/2;let h=0,s=0;if(d){s=d/(1-Math.abs(2*l-1));if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h=(h*60+360)%360;}return [Math.round(h),Math.round(s*100),Math.round(l*100)];}\n  function samplePhoto(){
     const c=$('pp-room-canvas'); if(!c||!c.width||!c.height)return null;
     const x=document.createElement('canvas');x.width=96;x.height=96;const ctx=x.getContext('2d',{willReadFrequently:true});
     try{ctx.drawImage(c,0,0,96,96);const d=ctx.getImageData(0,0,96,96).data;let r=0,g=0,b=0,n=0,bright=0,shadow=0,warm=0;
@@ -62,7 +62,7 @@
     $('pp-ai-generate')?.click();$('pp-master-match')?.click();
     const p=samplePhoto(),ai=window.PPRoomAIResult,shade=window.PPPhotoColourLab?.getState?.()||{};
     if(p){
-      $('pp-sc-colour').textContent=p.hex+' · RGB '+rgb(p.hex).join(', ');
+      const vals=rgb(p.hex),hsl=toHsl(vals);$('pp-sc-colour').textContent=p.hex+' · RGB '+vals.join(', ')+' · HSL '+hsl.join('° / ')+'%';
       $('pp-sc-light').textContent=(p.brightness<90?'कम रोशनी':p.brightness>180?'तेज रोशनी':'मध्यम रोशनी')+' · औसत brightness '+Math.round(p.brightness)+'/255';
     }else{$('pp-sc-colour').textContent='Pixel analysis उपलब्ध नहीं';$('pp-sc-light').textContent='फोटो पढ़ी नहीं जा सकी';}
     if(ai){
@@ -74,7 +74,7 @@
     const brandCount=(window.PPBrandShades||[]).length;$('pp-sc-brands').textContent=brandCount?brandCount+' catalogue shades · 6 brands':'कैटलॉग लोड हो रहा है';
     const harmony=$('pp-ai-harmony')?.value||'balanced',mood=$('pp-ai-mood')?.value||'calm';
     const score=clamp(92-(p?Math.abs(p.brightness-135)/12:12)-(ai?0:8),45,96);
-    $('pp-sc-score').textContent='Design fit '+Math.round(score)+'/100 · '+harmony+' · '+mood;
+    $('pp-sc-score').textContent='Heuristic design fit '+Math.round(score)+'/100 · '+harmony+' · '+mood;
     const list=(window.PPBrandShades||[]).slice();const base=(p&&p.hex)||shade.shade||'#D9D3C6';
     function dist(a,b){const A=rgb(a),B=rgb(b);return Math.sqrt(A.reduce((s,v,i)=>s+Math.pow(v-B[i],2),0));}
     const recs=list.map(x=>({...x,d:dist(base,x.hex)})).sort((a,b)=>a.d-b.d).slice(0,5);
