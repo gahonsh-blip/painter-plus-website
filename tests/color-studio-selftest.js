@@ -137,11 +137,11 @@
     check((window.PPDesignerCombos || []).filter(c => c.title.indexOf('2026 trend') === 0).length >= 5, 'five researched 2026 trend palettes load');
     check(!!window.PPPhotoColourLab, 'photo colour engine initializes');
     check(document.querySelectorAll('#pp-shade-grid .pp-shade').length >= 12, 'curated colour shades render');
-    check((window.PPBrandShades || []).length >= 70, 'researched Indian brand shade catalogue loads');
+    check((window.PPBrandShades || []).length >= 78, 'six-brand researched Indian shade starter catalogue loads');\n    check((window.PPBrandShades || []).some(s => s.brand === 'Birla Opus' && s.code === 'NN 9241'), 'Birla Opus official shade and code are present');
     check(!!$('pp-brand-filter') && !!$('pp-combo-grid'), 'brand filter and designer combination cards are available');
-    check((window.PPBrandShadeSources || {})['Asian Paints'] && (window.PPBrandShadeSources || {}).Berger, 'official shade-card source references are registered');
+    check((window.PPBrandShadeSources || {})['Asian Paints'] && (window.PPBrandShadeSources || {}).Berger && (window.PPBrandShadeSources || {})['Birla Opus'], 'all six official brand source references are registered');
     if ($('pp-brand-filter')) {
-      $('pp-brand-filter').value = 'Nerolac';
+      $('pp-brand-filter').value = 'Birla Opus';\n      $('pp-brand-filter').dispatchEvent(new Event('change', { bubbles: true }));\n      check(Array.from(document.querySelectorAll('#pp-shade-grid .pp-shade')).length > 0 && Array.from(document.querySelectorAll('#pp-shade-grid .pp-shade')).every(b => b.dataset.brand === 'Birla Opus'), 'Birla Opus brand filter shows only Opus shades');\n      $('pp-brand-filter').value = 'Nerolac';
       $('pp-brand-filter').dispatchEvent(new Event('change', { bubbles: true }));
       check(Array.from(document.querySelectorAll('#pp-shade-grid .pp-shade')).every(b => b.dataset.brand === 'Nerolac'), 'brand filter shows only Nerolac shades');
       $('pp-brand-filter').value = 'all';
