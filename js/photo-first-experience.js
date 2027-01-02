@@ -48,7 +48,8 @@
     .pp-first-save-row output {font-size:.76rem;color:#526b60}
     @media(max-width:560px){.pp-shade-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.pp-shade span{height:40px}.pp-shade small{font-size:.62rem}.pp-scan-title{font-size:1rem}}
   `;
-  document.head.appendChild(style);\n  const legacyDemo = $('classic-studio');\n  if (legacyDemo && 'open' in legacyDemo) legacyDemo.open = true;
+  document.head.appendChild(style);
+  const legacyDemo = $('classic-studio');\n  if (legacyDemo && 'open' in legacyDemo) legacyDemo.open = true;
 
   const stage = $('pp-photo-stage');
   const overlay = document.createElement('div');
