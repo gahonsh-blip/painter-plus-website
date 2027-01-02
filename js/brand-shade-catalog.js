@@ -23,6 +23,7 @@ window.PPBrandShadeSources={
 'Berger':'https://www.bergerpaints.com/colour/colour-catalogue',
 'Indigo':'https://indigopaints.com/fan-deck/',
 'Dulux':'https://www.dulux.in/en/colour-books-shade-cards',
-'Asian Paints':'https://www.asianpaints.com/resources/tools/catalogue-directory.html',\n'Birla Opus':'https://www.birlaopus.com/colour-catalogue'
+'Asian Paints':'https://www.asianpaints.com/resources/tools/catalogue-directory.html',
+'Birla Opus':'https://www.birlaopus.com/colour-catalogue'
 };
 })();
