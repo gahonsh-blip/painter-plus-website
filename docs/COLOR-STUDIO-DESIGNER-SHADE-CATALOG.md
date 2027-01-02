@@ -96,3 +96,14 @@ The official brand sources publish very large, changing catalogues. Asian Paints
 - ARCore supported devices: https://developers.google.com/ar/devices — Depth API availability is device-specific.
 - MediaPipe Image Segmenter: https://developers.google.com/edge/mediapipe/solutions/vision/image_segmenter — on-device/browser image segmentation options; the generic DeepLab model is not a dedicated wall model.
 - Transformers.js: https://huggingface.co/docs/transformers.js — browser-side inference architecture used by the current SegFormer integration.
+
+
+## Unified photo + room-template experience and 2026 trend palettes — 2 January 2027
+
+- Added one shared entry panel with two clear starts: upload a real room photo or open the classic room-template studio. This keeps both tools available while making the choice obvious.
+- Added five Painter Plus designer palettes inspired by published 2026 directions: warm ivory / Moonlit Silk mood, indigo blues, olive-mineral neutrals, terracotta with ivory, and sage-stone exterior.
+- Trend inspiration is deliberately labelled as designer interpretation. These HEX values are not official brand shade codes, tint recipes or claims that a manufacturer sells an identical shade.
+- The five brand selectors remain Asian Paints, Berger, Dulux, Indigo and Nerolac. The current curated 110 shade references remain a starter catalogue, not every SKU from those manufacturers.
+- Research grounding: Asian Paints ColourNext 2026 identifies Moonlit Silk and the IRL, Pastoral, Solar Punk and Day Dream directions; Dulux India names Free Groove, Mellow Flow and Slow Swing as its 2026 indigo family; Nerolac's catalogue highlights muted olive, warm neutrals, terracotta and soft grey combinations.
+- User-facing guidance should continue to recommend viewing shortlisted shades in the actual room at different times and checking a physical shade card/sample before purchase. Screen HEX previews vary by display, lighting and paint product.
+- Verification required: run full unit/browser QA, inspect both entry paths at desktop and mobile widths, check all 5 brand filters and search, confirm the new palette cards render and apply a swatch, then verify the deployed Pages page. No full catalogue import is claimed.
