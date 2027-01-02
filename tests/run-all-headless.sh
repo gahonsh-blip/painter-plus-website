@@ -89,6 +89,8 @@ html = open(root + '/color-studio.html', encoding='utf-8').read()
 html = re.sub(r'(src="\./(?:js|tests)/[a-z-]+\.js)"', lambda m: m.group(1) + '?v=' + bust + '"', html)
 html = html.replace('</head>', '<script src="./tests/cs-seed.js?v=%s"></script>\n' % bust + '</head>', 1)
 html = html.replace('</body>', '<script src="./tests/color-studio-selftest.js?v=%s" defer></script>\n' % bust + '</body>', 1)
+# The browser self-test uses a deterministic AI mock; do not wait on the live model module/CDN.
+html = html.replace('<script type="module" src="./js/room-intelligence.js"></script>', '')
 open(root + '/_cs-selftest.html', 'w', encoding='utf-8').write(html)
 PY
 
