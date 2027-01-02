@@ -17,7 +17,7 @@
 (function () {
   'use strict';
   var errs = (window.__csErrors = []);
-  window.addEventListener('error', function (e) { errs.push(e.message || String(e.error)); });
+  window.addEventListener('error', function (e) { errs.push((e.filename || '[inline]') + ':' + (e.lineno || 0) + ':' + (e.colno || 0) + ' ' + (e.message || String(e.error))); });
   window.addEventListener('unhandledrejection', function (e) {
     errs.push('rejection: ' + (e.reason && e.reason.message || e.reason));
   });
