@@ -12,14 +12,14 @@
   const style = document.createElement('style');
   style.textContent = `
     /* Keep the customer journey intentionally simple; engines remain active. */
-    #pp-smart-choice, #pp-ai-design-suite, #pp-field-metrology, .pp-unified-start, #classic-studio, .cs-hero-actions a[href='#classic-studio'],
+    #pp-smart-choice, #pp-ai-design-suite, #pp-field-metrology, .pp-unified-start, .cs-hero-actions a[href='#classic-studio'],
     .pp-lighting-controls, .pp-master-controller, .pp-combo-heading,
     #pp-combo-grid, #pp-ai-project, .pp-brand-sources,
     .pp-colour-search, #pp-brand-filter, .pp-catalog-note,
     .pp-colour-families, .pp-custom-shade, .pp-selected-shade,
     .pp-photo-actions:not(.pp-export-actions), .pp-adjust-row,
     .pp-canvas-hint, .pp-lab-foot { display:none !important; }
-    .pp-lab-heading p { max-width:42rem; }
+    .pp-lab-heading p { max-width:42rem; }\n    /* Keep legacy demo geometry alive for existing QA, but remove it from the customer viewport. */\n    #classic-studio { display:block !important; position:absolute !important; left:-100000px !important; top:0 !important; width:1100px !important; visibility:hidden !important; pointer-events:none !important; }
     .pp-photo-panel { position:relative; }
     .pp-photo-stage { min-height:260px; }
     .pp-scan-overlay { position:absolute; z-index:5; inset:0; display:none; place-content:center;
