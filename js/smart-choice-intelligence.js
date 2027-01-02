@@ -48,7 +48,8 @@
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   function hex(rgb){return '#'+rgb.map(v=>Math.round(clamp(v,0,255)).toString(16).padStart(2,'0')).join('').toUpperCase();}
   function rgb(h){return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16));}
-  function toHsl(v){const [r,g,b]=v.map(x=>x/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn,l=(mx+mn)/2;let h=0,s=0;if(d){s=d/(1-Math.abs(2*l-1));if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h=(h*60+360)%360;}return [Math.round(h),Math.round(s*100),Math.round(l*100)];}\n  function samplePhoto(){
+  function toHsl(v){const [r,g,b]=v.map(x=>x/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn,l=(mx+mn)/2;let h=0,s=0;if(d){s=d/(1-Math.abs(2*l-1));if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h=(h*60+360)%360;}return [Math.round(h),Math.round(s*100),Math.round(l*100)];}
+  function samplePhoto(){
     const c=$('pp-room-canvas'); if(!c||!c.width||!c.height)return null;
     const x=document.createElement('canvas');x.width=96;x.height=96;const ctx=x.getContext('2d',{willReadFrequently:true});
     try{ctx.drawImage(c,0,0,96,96);const d=ctx.getImageData(0,0,96,96).data;let r=0,g=0,b=0,n=0,bright=0,shadow=0,warm=0;
