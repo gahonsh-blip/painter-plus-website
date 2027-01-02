@@ -23,7 +23,7 @@
   const palette = starterPalette.concat((window.PPBrandShades || []).map(s => [s.name,s.hex,s.family,s.brand,s.code]));
   let selectedBrand = 'all';
   let selectedCombo = null;
-  let image = null, original = null, mask = null, current = '#D9D3C6', currentName = 'Sandstone', family = 'all', tool = 'select', compare = false, history = [], drawing = false, lastPoint = null;
+  let image = null, original = null, mask = null, aiSurfaces = null, autoPalette = { ceiling:'#F6F5F0', door:'#A98562', frame:'#E8E0D2' }, current = '#D9D3C6', currentName = 'Sandstone', family = 'all', tool = 'select', compare = false, history = [], drawing = false, lastPoint = null;
   const maxSide = 1500;
   const safeHex = (v) => /^#[0-9a-f]{6}$/i.test(v);
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -62,24 +62,26 @@
     const lightReadout=$('pp-light-level-value'); if(lightReadout) lightReadout.textContent=(light>0?'+':'')+(light/100).toFixed(2)+' EV';
     const warmthReadout=$('pp-light-warmth-value'); if(warmthReadout) warmthReadout.textContent=(warmth>0?'+':'')+warmth;
     const depthReadout=$('pp-colour-depth-value'); if(depthReadout) depthReadout.textContent=String($('pp-colour-depth')?.value||83)+'%';
-    if (!original || !mask) return;
+    if (!original) return;
     const out = new ImageData(new Uint8ClampedArray(original.data), original.width, original.height);
+    function applyPaintLayer(layerMask, hex, layerDepth) {
+      if (!layerMask || layerMask.length !== original.width * original.height || !safeHex(hex)) return;
+      const rgb=hexRgb(hex), finish=$('pp-finish').value;
+      const sheen=finish==='gloss'?0.24:finish==='satin'?0.13:finish==='eggshell'?0.07:0.025;
+      const depth=clamp(Number(layerDepth)||83,0,100)/100;
+      for(let i=0;i<layerMask.length;i++){
+        const a=layerMask[i]/255;if(!a)continue;
+        const p=i*4,lum=(original.data[p]*0.2126+original.data[p+1]*0.7152+original.data[p+2]*0.0722)/255;
+        const shade=0.58+lum*0.62,paintAlpha=a*depth,gloss=sheen*Math.max(0,lum-0.62);
+        for(let c=0;c<3;c++){const pigment=clamp(rgb[c]*shade+255*gloss,0,255);out.data[p+c]=Math.round(out.data[p+c]*(1-paintAlpha*0.83)+pigment*(paintAlpha*0.83));}
+      }
+    }
     if (!compare) {
-      const rgb = hexRgb(current);
-      const finish = $('pp-finish').value;
-      const sheen = finish === 'gloss' ? 0.24 : finish === 'satin' ? 0.13 : finish === 'eggshell' ? 0.07 : 0.025;
-      const depth = Number($('pp-colour-depth')?.value || 83) / 100;
-      for (let i=0;i<mask.length;i++) {
-        const a = mask[i] / 255;
-        if (!a) continue;
-        const p=i*4, lum=(original.data[p]*0.2126+original.data[p+1]*0.7152+original.data[p+2]*0.0722)/255;
-        const shade=0.58+lum*0.62;
-        const paintAlpha = a * depth;
-        const gloss = sheen * Math.max(0, lum-0.62);
-        for(let c=0;c<3;c++) {
-          const pigment=clamp(rgb[c]*shade+255*gloss,0,255);
-          out.data[p+c]=Math.round(original.data[p+c]*(1-paintAlpha*0.83)+pigment*(paintAlpha*0.83));
-        }
+      if(mask) applyPaintLayer(mask,current,Number($('pp-colour-depth')?.value||83));
+      if(aiSurfaces){
+        applyPaintLayer(aiSurfaces.ceiling,autoPalette.ceiling,76);
+        applyPaintLayer(aiSurfaces.door,autoPalette.door,88);
+        applyPaintLayer(aiSurfaces.frame,autoPalette.frame,82);
       }
     }
     const exposureEv = light / 100;
@@ -169,6 +171,7 @@
         } finally { URL.revokeObjectURL(url); }
       }
       original = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      aiSurfaces = null;
       image = true;
       mask = new Uint8ClampedArray(canvas.width * canvas.height);
       syncSaveButton();
@@ -283,6 +286,13 @@
     const chosen=options.find(c=>c.type===(room==='facade'||room==='trim'||room==='gate'||room==='verandah'?'exterior':'interior'))||options[0];
     const base=chosen.colors.find(c=>/body|wall/i.test(c.role))||chosen.colors[0];
     selectedCombo=chosen;
+    autoPalette={...autoPalette};
+    for(const item of chosen.colors){
+      const role=String(item.role||'').toLowerCase();
+      if(role.includes('ceiling'))autoPalette.ceiling=item.hex;
+      else if(/door|wood/.test(role))autoPalette.door=item.hex;
+      else if(/trim|frame|border/.test(role))autoPalette.frame=item.hex;
+    }
     current=base.hex;currentName=base.role+' · '+chosen.title;
     window.PPSelectedBrand='Painter Plus Designer';window.PPSelectedCode=chosen.room.toUpperCase();
     if(light< -10){$('pp-light-level').value=-5;}
@@ -295,10 +305,11 @@
   renderRoomCombos();
   renderPalette();
   window.PPPhotoColourLab={
-    getState:()=>({loaded:!!original,width:original&&original.width,height:original&&original.height,selectedPixels:mask?mask.reduce((n,v)=>n+(v>0),0):0,shade:current,shadeName:currentName,brand:window.PPSelectedBrand||'',shadeCode:window.PPSelectedCode||'',finish:$('pp-finish')?.value||'matte',room:$('pp-room-type')?.value||'',coats:Number($('pp-save-coats')?.value||2),coverage:Number($('pp-save-coverage')?.value||110),tool,light:Number($('pp-light-level')?.value||0),warmth:Number($('pp-light-warmth')?.value||0),depth:Number($('pp-colour-depth')?.value||83)}),
+    getState:()=>({loaded:!!original,width:original&&original.width,height:original&&original.height,selectedPixels:mask?mask.reduce((n,v)=>n+(v>0),0):0,autoSurfaces:aiSurfaces?Object.keys(aiSurfaces):[],shade:current,shadeName:currentName,brand:window.PPSelectedBrand||'',shadeCode:window.PPSelectedCode||'',finish:$('pp-finish')?.value||'matte',room:$('pp-room-type')?.value||'',coats:Number($('pp-save-coats')?.value||2),coverage:Number($('pp-save-coverage')?.value||110),tool,light:Number($('pp-light-level')?.value||0),warmth:Number($('pp-light-warmth')?.value||0),depth:Number($('pp-colour-depth')?.value||83)}),
     getSelectedMask:()=>mask?new Uint8ClampedArray(mask):null,
-    setAIMask:(data,meta)=>{if(!original||!data||data.length!==original.width*original.height)return false;pushHistory();mask=new Uint8ClampedArray(data);window.PPRoomAIResult=meta||null;compare=false;render();syncSaveButton();return true;},
-    clearSelection:()=>{if(!mask)return;pushHistory();mask.fill(0);window.PPRoomAIResult=null;render();syncSaveButton();},
+    setAIMask:(data,meta)=>{if(!original||!data||data.length!==original.width*original.height)return false;pushHistory();mask=new Uint8ClampedArray(data);aiSurfaces=null;window.PPRoomAIResult=meta||null;compare=false;render();syncSaveButton();return true;},
+    setAISurfaces:(surfaces,meta)=>{if(!original||!surfaces||!surfaces.wall||surfaces.wall.length!==original.width*original.height)return false;pushHistory();aiSurfaces={};for(const key of ['ceiling','door','window','floor','furniture','frame'])if(surfaces[key]&&surfaces[key].length===original.width*original.height)aiSurfaces[key]=new Uint8ClampedArray(surfaces[key]);mask=new Uint8ClampedArray(surfaces.wall);window.PPRoomAIResult=meta||null;compare=false;render();syncSaveButton();return true;},
+    clearSelection:()=>{if(!mask)return;pushHistory();mask.fill(0);aiSurfaces=null;window.PPRoomAIResult=null;render();syncSaveButton();},
     selectRegion,render,renderRoomCombos
   };
 })();
