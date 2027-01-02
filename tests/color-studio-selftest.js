@@ -42,10 +42,7 @@
     const pre = document.createElement('pre');
     pre.id = 'cs-selftest';
     pre.style.cssText = 'white-space:pre-wrap;background:#0b1b33;color:#e2e8f0;padding:18px;margin:30px auto;max-width:900px;border-radius:12px;font-size:13px;line-height:1.6';
-    pre.textContent = out.join('
-') + '
-
-' +
+    pre.textContent = out.join('\\n') + '\\n\\n' +
       (out.some(l => l.indexOf('FAIL') === 0) ? 'RESULT: FAILURES' : 'RESULT: ALL OK');
     document.body.appendChild(pre);
   }
