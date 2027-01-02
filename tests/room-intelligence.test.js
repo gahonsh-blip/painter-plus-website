@@ -21,3 +21,8 @@ console.log('perspective calibration tests: 5 assertions passed');
 assert.equal(M.maskThreshold(new Float32Array([0,0.2,0.4,0.8])),0.5);
 assert.equal(M.maskThreshold(new Uint8Array([0,64,128,255])),127);
 console.log('mask threshold tests: 2 assertions passed');
+
+const comps=new Uint8Array([255,255,0,0,0,0,0,0,0,255,255,0]);
+assert.equal(M.componentCount(comps,4,3,2),2);
+assert.equal(M.componentCount(comps,4,3,3),0);
+console.log('connected surface region tests: 2 assertions passed');
