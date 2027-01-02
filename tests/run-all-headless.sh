@@ -106,7 +106,7 @@ window.addEventListener('load', function () {
 });
 </script></body>''', 1)
 # The browser self-test uses a deterministic AI mock; do not wait on the live model module/CDN.
-html = html.replace('<script type="module" src="./js/room-intelligence.js"></script>', '')
+html = re.sub(r'<script\\b(?=[^>]*\\btype=[\"\\']module[\"\\'])(?=[^>]*\\bsrc=[\"\\']\\./js/room-intelligence\\.js[\"\\'])[^>]*>\\s*</script>', '', html, flags=re.I)
 open(root + '/_cs-selftest.html', 'w', encoding='utf-8').write(html)
 PY
 
